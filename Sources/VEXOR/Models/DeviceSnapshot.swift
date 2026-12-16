@@ -7,6 +7,7 @@ struct DeviceSnapshot {
     let machineIdentifier: String
     let systemVersion: String
     let systemName: String
+    let osBuildVersion: String?
     let isSimulator: Bool
 
     static func capture() -> DeviceSnapshot {
@@ -28,7 +29,23 @@ struct DeviceSnapshot {
             machineIdentifier: machine,
             systemVersion: device.systemVersion,
             systemName: device.systemName,
+            osBuildVersion: readOSBuildVersion(),
             isSimulator: simulator
         )
+    }
+
+    /// Reads the Darwin OS build string without collecting persistent device identifiers.
+    private static func readOSBuildVersion() -> String? {
+        var requiredSize = 0
+        guard sysctlbyname("kern.osversion", nil, &requiredSize, nil, 0) == 0,
+              requiredSize > 1 else { return nil }
+
+        var buffer = [CChar](repeating: 0, count: requiredSize)
+        let result = buffer.withUnsafeMutableBufferPointer { pointer in
+            sysctlbyname("kern.osversion", pointer.baseAddress, &requiredSize, nil, 0)
+        }
+        guard result == 0 else { return nil }
+        let value = String(cString: buffer)
+        return value.isEmpty ? nil : value
     }
 }
