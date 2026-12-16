@@ -14,16 +14,25 @@ struct DeviceSnapshot {
         let device = UIDevice.current
         var system = utsname()
         uname(&system)
-        let machine = withUnsafePointer(to: &system.machine) {
-            $0.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: system.machine)) {
+
+        // Copy the tuple before taking its pointer. Reading its size through
+        // the original struct while the pointer is active violates Swift's
+        // exclusive-access rule on newer compilers.
+        var machineField = system.machine
+        let machineCapacity = MemoryLayout.size(ofValue: machineField)
+        let machineValue = withUnsafePointer(to: &machineField) { pointer in
+            pointer.withMemoryRebound(to: CChar.self, capacity: machineCapacity) {
                 String(cString: $0)
             }
         }
+        let machine = machineValue.isEmpty ? "unknown" : machineValue
+
         #if targetEnvironment(simulator)
         let simulator = true
         #else
         let simulator = false
         #endif
+
         return DeviceSnapshot(
             deviceName: device.name,
             machineIdentifier: machine,

@@ -15,7 +15,7 @@ struct DashboardView: View {
             home.tag(0).tabItem { Label("Home", systemImage: "square.grid.2x2.fill") }
             checks.tag(1).tabItem { Label("Checks", systemImage: "checkmark.shield") }
             packages.tag(2).tabItem { Label("Packages", systemImage: "shippingbox") }
-            roadmap.tag(3).tabItem { Label("Roadmap", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+            roadmap.tag(3).tabItem { Label("Roadmap", systemImage: "list.bullet") }
             settings.tag(4).tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .tint(Color(red: 0.68, green: 0.48, blue: 1.0))
