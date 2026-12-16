@@ -32,7 +32,7 @@ final class DiagnosticReportTests: XCTestCase {
         XCTAssertTrue(text.contains("No verified provider is configured."))
     }
 
-    func testReportOmitsDeviceNameAndUniqueIdentifiers() {
+    func testReportOmitsDeviceNameAndStatesPrivacyBoundary() {
         let snapshot = DeviceSnapshot(
             deviceName: "Private device name",
             machineIdentifier: "iPhone14,7",
@@ -41,12 +41,10 @@ final class DiagnosticReportTests: XCTestCase {
             osBuildVersion: nil,
             isSimulator: false
         )
-        let report = DiagnosticReport(snapshot: snapshot, items: [])
-        let text = report.plainText.lowercased()
+        let text = DiagnosticReport(snapshot: snapshot, items: []).plainText.lowercased()
 
         XCTAssertFalse(text.contains("private device name"))
-        XCTAssertFalse(text.contains("serial number"))
-        XCTAssertFalse(text.contains("udid"))
         XCTAssertTrue(text.contains("os build: unavailable"))
+        XCTAssertTrue(text.contains("no serial number, udid, or device name is included"))
     }
 }
