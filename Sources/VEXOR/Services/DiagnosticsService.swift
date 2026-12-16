@@ -31,9 +31,12 @@ struct DiagnosticsService {
 
         let exploitState: DiagnosticItem.State
         switch exploitReport?.status {
-        case .available: exploitState = .passed
-        case .requiresValidation: exploitState = .informational
-        case .unavailable, .unsupported, .none: exploitState = .unavailable
+        case .some(.available):
+            exploitState = .passed
+        case .some(.requiresValidation):
+            exploitState = .informational
+        case .some(.unavailable), .some(.unsupported), .none:
+            exploitState = .unavailable
         }
 
         let capabilityItems = reports.filter { $0.id != .exploit }.map { report in
@@ -46,7 +49,12 @@ struct DiagnosticsService {
         }
 
         return [
-            DiagnosticItem(id: "runtime", title: "Runtime identification", detail: runtimeDetail, state: .passed),
+            DiagnosticItem(
+                id: "runtime",
+                title: "Runtime identification",
+                detail: runtimeDetail,
+                state: .passed
+            ),
             DiagnosticItem(
                 id: "environment",
                 title: "Execution environment",
