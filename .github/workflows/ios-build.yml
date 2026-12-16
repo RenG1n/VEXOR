@@ -101,8 +101,16 @@ jobs:
           APP_PATH="build/DeviceDerivedData/Build/Products/Release-iphoneos/VEXOR.app"
           test -d "$APP_PATH"
           test -f "$APP_PATH/Info.plist"
+          BUILD_SETTINGS="$(xcodebuild -project VEXOR.xcodeproj -scheme VEXOR -configuration Release -destination 'generic/platform=iOS' -showBuildSettings)"
+          APP_VERSION="$(printf '%s\\n' "$BUILD_SETTINGS" | awk -F ' = ' '/^[[:space:]]*MARKETING_VERSION = / { print $2; exit }')"
+          BUILD_NUMBER="$(printf '%s\\n' "$BUILD_SETTINGS" | awk -F ' = ' '/^[[:space:]]*CURRENT_PROJECT_VERSION = / { print $2; exit }')"
+          test -n "$APP_VERSION"
+          test -n "$BUILD_NUMBER"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" "$APP_PATH/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleShortVersionString string $APP_VERSION" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$APP_PATH/Info.plist" 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD_NUMBER" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP_PATH/Info.plist"
           mkdir -p build/ipa/Payload
           ditto "$APP_PATH" build/ipa/Payload/VEXOR.app
           cd build/ipa
