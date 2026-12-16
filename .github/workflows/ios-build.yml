@@ -9,8 +9,6 @@ on:
 permissions:
   contents: read
 
-# Do not cancel an active build when another commit is pushed.
-# This keeps artifact generation deterministic while the project is evolving.
 concurrency:
   group: vexor-ios-build-${{ github.ref }}
   cancel-in-progress: false
@@ -48,6 +46,41 @@ jobs:
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
             build-for-testing | tee simulator-build.log
+
+      - name: Run unit tests when a simulator is available
+        run: |
+          set -euo pipefail
+          DEVICE_ID="$(python3 - <<'PY'
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "--json"],
+              text=True
+          ))
+          devices = [
+              device for runtime, entries in data.get("devices", {}).items()
+              if runtime.startswith("com.apple.CoreSimulator.SimRuntime.iOS-")
+              for device in entries
+              if device.get("isAvailable") and "iPhone" in device.get("name", "")
+          ]
+          devices.sort(key=lambda item: item.get("name", ""))
+          print(devices[0]["udid"] if devices else "")
+          PY
+          )"
+          if [ -n "$DEVICE_ID" ]; then
+            xcrun simctl boot "$DEVICE_ID" || true
+            xcrun simctl bootstatus "$DEVICE_ID" -b
+            set -o pipefail
+            xcodebuild \
+              -project VEXOR.xcodeproj \
+              -scheme VEXOR \
+              -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+              -derivedDataPath build/SimulatorDerivedData \
+              -configuration Debug \
+              CODE_SIGNING_ALLOWED=NO \
+              test | tee simulator-tests.log
+          else
+            echo "No available iPhone Simulator runtime; test bundle was compiled in the previous step." | tee simulator-tests.log
+          fi
 
       - name: Build unsigned iOS device app
         run: |
@@ -103,6 +136,7 @@ jobs:
           name: vexor-build-logs
           path: |
             simulator-build.log
+            simulator-tests.log
             device-build.log
           if-no-files-found: ignore
           retention-days: 14
