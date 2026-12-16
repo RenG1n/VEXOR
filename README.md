@@ -1,8 +1,10 @@
 # VEXOR
 
-**Experimental iOS research shell — v0.1.0**
+**Experimental iOS research shell — v0.2.0-dev**
 
-VEXOR is a research project for exploring a rootless, semi-untethered jailbreak experience on supported iOS devices. This initial repository release is a native SwiftUI diagnostic shell, not a jailbreak.
+VEXOR is a native SwiftUI research and diagnostics app for investigating a
+possible rootless, semi-untethered jailbreak experience. The current build is
+**not a jailbreak**.
 
 ## Current target
 
@@ -11,43 +13,51 @@ VEXOR is a research project for exploring a rootless, semi-untethered jailbreak 
 - Intended architecture: rootless
 - Intended activation model: semi-untethered
 
-Compatibility is **not established** until a reproducible exploit chain is independently validated on the exact device and OS build.
+Compatibility is not established until a reproducible exploit chain is
+independently validated on the exact hardware and OS build.
 
-## Current implementation
+## Implemented
 
-- Native SwiftUI dashboard and diagnostic screens
-- Runtime device and OS identification
-- Modular, read-only `ExploitProvider` compatibility interface
-- Default provider that explicitly reports unavailable
-- Unit tests for provider assessment behavior
-- GitHub Actions workflow for iOS Simulator tests and build artifact
+- Native SwiftUI application shell and diagnostic screens
+- Hardware identifier and iOS version detection
+- Best-effort Darwin OS build-string detection
+- Read-only exploit-provider interface
+- Central capability registry for exploit, privileges, bootstrap, package
+  manager, tweak injection, and persistence
+- Unit tests for provider and capability-state behavior
+- GitHub Actions workflow for simulator tests and unsigned device packaging
 
 ## Not implemented
 
 - Kernel exploit or kernel read/write
 - PAC/PPL bypass
 - Code-signing or AMFI bypass
-- Bootstrap, package manager installation, tweak injection
-- Persistence or jailbreak activation
+- Bootstrap, package manager installation, or tweak injection
+- Jailbreak activation or persistence
 
-The UI deliberately does not pretend these capabilities are available.
+The app intentionally reports these capabilities as unavailable rather than
+simulating success.
 
-## Build
+## Build and artifacts
 
-The project uses XcodeGen. On macOS with Xcode installed:
+The GitHub Actions workflow tests the app in the iOS Simulator and builds an
+**unsigned device IPA**. The unsigned IPA is a packaging artifact, not a
+ready-to-install signed app. It must be signed with a valid Apple development
+certificate and provisioning profile (or through a supported sideloading
+workflow) before installation on a physical iPhone.
 
-```sh
-brew install xcodegen
-xcodegen generate
-xcodebuild -project VEXOR.xcodeproj -scheme VEXOR -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
-```
-
-See [Docs/BUILDING_ON_WINDOWS.md](Docs/BUILDING_ON_WINDOWS.md) for the Windows + GitHub Actions workflow.
+See [Docs/BUILDING_ON_WINDOWS.md](Docs/BUILDING_ON_WINDOWS.md) for the Windows
+workflow and [Docs/CAPABILITY_MODEL.md](Docs/CAPABILITY_MODEL.md) for the
+capability reporting design.
 
 ## Research and safety
 
-Read [Docs/RESEARCH_GATES.md](Docs/RESEARCH_GATES.md) before proposing a compatibility provider. Only test on devices you own or are explicitly authorized to assess. Keep a recoverable backup and understand that low-level exploit research can cause boot loops or data loss. Never install binaries from untrusted sources.
+Read [Docs/RESEARCH_GATES.md](Docs/RESEARCH_GATES.md) before proposing a
+compatibility provider. Only test on devices you own or are explicitly
+authorized to assess. Keep a recoverable backup; low-level exploit research
+can cause boot loops or data loss.
 
 ## License
 
-No license has been granted yet. All rights reserved unless a license is added by the repository owner.
+No license has been granted yet. All rights reserved unless a license is
+added by the repository owner.
