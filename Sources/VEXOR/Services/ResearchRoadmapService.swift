@@ -45,6 +45,13 @@ struct ResearchRoadmapService {
 
         let exploitMilestone: ResearchMilestone
         switch assessment {
+        case let .available(reason):
+            exploitMilestone = ResearchMilestone(
+                id: "compatible-exploit",
+                title: "Compatible public exploit",
+                detail: reason,
+                status: .verified
+            )
         case let .unavailable(reason):
             exploitMilestone = ResearchMilestone(
                 id: "compatible-exploit",
