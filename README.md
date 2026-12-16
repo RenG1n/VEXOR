@@ -13,14 +13,16 @@ VEXOR is a research project for exploring a rootless, semi-untethered jailbreak 
 
 Compatibility is **not established** until a reproducible exploit chain is independently validated on the exact device and OS build.
 
-## What exists in this release
+## Current implementation
 
 - Native SwiftUI dashboard and diagnostic screens
 - Runtime device and OS identification
-- Explicit capability/status reporting
-- GitHub Actions workflow for an unsigned simulator/device build artifact
+- Modular, read-only `ExploitProvider` compatibility interface
+- Default provider that explicitly reports unavailable
+- Unit tests for provider assessment behavior
+- GitHub Actions workflow for iOS Simulator tests and build artifact
 
-## What does not exist yet
+## Not implemented
 
 - Kernel exploit or kernel read/write
 - PAC/PPL bypass
@@ -37,14 +39,14 @@ The project uses XcodeGen. On macOS with Xcode installed:
 ```sh
 brew install xcodegen
 xcodegen generate
-xcodebuild -project VEXOR.xcodeproj -scheme VEXOR -sdk iphoneos -configuration Release CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project VEXOR.xcodeproj -scheme VEXOR -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
 ```
 
 See [Docs/BUILDING_ON_WINDOWS.md](Docs/BUILDING_ON_WINDOWS.md) for the Windows + GitHub Actions workflow.
 
-## Safety and research policy
+## Research and safety
 
-Only test on devices you own or are explicitly authorized to assess. Keep a recoverable backup and understand that low-level exploit research can cause boot loops or data loss. Never install binaries from untrusted sources.
+Read [Docs/RESEARCH_GATES.md](Docs/RESEARCH_GATES.md) before proposing a compatibility provider. Only test on devices you own or are explicitly authorized to assess. Keep a recoverable backup and understand that low-level exploit research can cause boot loops or data loss. Never install binaries from untrusted sources.
 
 ## License
 
