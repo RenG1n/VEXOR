@@ -34,3 +34,21 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.vexor.app.tests
+schemes:
+  VEXOR:
+    build:
+      targets:
+        VEXOR: all
+        VEXORTests: [test]
+    test:
+      config: Debug
+      targets:
+        - VEXORTests
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
