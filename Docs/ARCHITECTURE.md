@@ -6,12 +6,12 @@ VEXOR is a SwiftUI research shell. It separates presentation, device metadata,
 diagnostic models, and read-only services.
 
 - App/: application lifecycle and root scene
-- Views/: screens and navigation
+- Views/: screens, navigation, and research roadmap
 - Components/: reusable visual components
-- Models/: immutable data models and diagnostic report formatting
-- Services/: diagnostics and compatibility-provider boundary
+- Models/: immutable device, capability, milestone, and report data
+- Services/: diagnostics, roadmap generation, and compatibility-provider boundary
 - Tests/VEXORTests/: unit tests for provider contracts, capability state,
-  diagnostic report formatting, and privacy guarantees
+  diagnostic report formatting, privacy guarantees, and roadmap status
 
 ## Provider boundary
 
@@ -32,6 +32,14 @@ screen can use one consistent capture during refresh. DiagnosticReport formats
 that snapshot and the check results as plain text. The export path excludes the
 user-assigned device name, serial number, and UDID, and uses the native share
 sheet only after an explicit user action.
+
+## Research roadmap
+
+ResearchRoadmapService derives the displayed milestones from the exact device
+snapshot and the active read-only exploit provider. It does not run exploits or
+alter system state. The default roadmap verifies only that the app captured an
+exact target profile; it keeps exploit availability blocked and all subsequent
+jailbreak components marked not implemented.
 
 ## Build configuration
 

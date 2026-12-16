@@ -15,7 +15,8 @@ struct DashboardView: View {
             home.tag(0).tabItem { Label("Home", systemImage: "square.grid.2x2.fill") }
             checks.tag(1).tabItem { Label("Checks", systemImage: "checkmark.shield") }
             packages.tag(2).tabItem { Label("Packages", systemImage: "shippingbox") }
-            settings.tag(3).tabItem { Label("Settings", systemImage: "gearshape") }
+            roadmap.tag(3).tabItem { Label("Roadmap", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
+            settings.tag(4).tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .tint(Color(red: 0.68, green: 0.48, blue: 1.0))
     }
@@ -140,6 +141,10 @@ struct DashboardView: View {
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Packages")
         }
+    }
+
+    private var roadmap: some View {
+        ResearchRoadmapView(snapshot: snapshot)
     }
 
     private var settings: some View {

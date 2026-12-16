@@ -26,7 +26,8 @@ independently validated on the exact hardware and OS build.
   manager, tweak injection, and persistence
 - Refreshable device diagnostics
 - Privacy-conscious plain-text diagnostic report export
-- Unit tests for provider, capability-state, and report behavior
+- Research roadmap showing implementation and evidence gates
+- Unit tests for provider, capability-state, report, and roadmap behavior
 - CI compilation of the app and unit-test bundle for iOS Simulator
 - Unsigned device-app packaging and IPA archive validation
 

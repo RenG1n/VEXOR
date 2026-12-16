@@ -2,17 +2,17 @@
 
 ## Unreleased
 
-- Added a privacy-conscious diagnostic report export.
-- Added a refresh action to recapture device metadata and rerun checks.
-- Added report and pending-validation state tests.
-- Updated capability presentation so pending validation is informational,
-  rather than being presented as a failed check.
+- Added a research roadmap that distinguishes verified target identification,
+  blocked exploit prerequisites, and unimplemented jailbreak components.
+- Added tests to ensure the default roadmap never claims jailbreak readiness.
 
 ## 0.3.0-dev — 2026-12-16
 
 - Added a privacy-conscious diagnostic report export.
 - Added refreshable device diagnostics.
-- Expanded unit test coverage for diagnostic report content and privacy.
+- Added report and pending-validation state tests.
+- Added a research roadmap for exploit evidence, privileged access, bootstrap,
+  package manager integration, and semi-untethered activation.
 - Updated the project version to 0.3.0 (build 3).
 
 ## 0.2.0-dev — 2026-12-16
