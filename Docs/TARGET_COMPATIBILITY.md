@@ -1,49 +1,31 @@
-# Target compatibility research
+# Target compatibility
 
-Last reviewed: 2026-12-16
+## Configured target
 
-## Primary development target
+- Hardware identifier: iPhone14,7
+- Device family: iPhone 14 / A15
+- iOS marketing version: 27.2.1
+- Darwin OS build: read from the device at runtime; not hard-coded
+- Intended jailbreak design: rootless, semi-untethered
 
-| Field | Target |
-|---|---|
-| Device | iPhone 14 |
-| Machine identifier | `iPhone14,7` |
-| SoC | Apple A15 |
-| iOS version | 27.2.1 |
-| Expected build | Verify on-device; do not hardcode as authoritative |
-| Desired jailbreak layout | Rootless |
-| Desired activation model | Semi-untethered |
+## Exact-target gate
 
-## Public status assessment
+The Research Roadmap marks target identification as verified only when all of
+the following are true:
 
-As of this review, the available community compatibility matrix does not list a
-public jailbreak tool for iOS 27.2.1. The iPhone 14 is an A15 device, so older
-checkm8-based workflows for A8–A11 hardware are not applicable.
+1. The app is running on a physical device, not a simulator.
+2. The hardware identifier equals iPhone14,7.
+3. The installed iOS version equals 27.2.1.
+4. The Darwin OS build string was successfully read from that device.
 
-There are social-media claims about a forthcoming kernel read/write research
-release for iOS 27.1–27.2.1. A claim or teaser is not a usable release and does
-not establish a complete jailbreak chain. In particular, kernel read/write
-alone does not prove that the required platform-security bypasses, trust-cache
-handling, code-signing strategy, bootstrap, and reliable restart behavior are
-available for this target.
+Passing this gate confirms only that the device metadata matches the configured
+research target. It does **not** prove that an exploit or jailbreak is available.
 
-**VEXOR status: research-only; no compatible exploit provider is verified.**
-Do not change the capability registry to `available` based on rumors,
-marketing pages, demos on different devices, or a kernel primitive alone.
+## Compatibility evidence required
 
-## Evidence required before changing status
+Before an exploit provider can be considered compatible, maintainers must
+record a public source, exact device and OS build, reproducible test procedure,
+independent review, failure/recovery procedure, and code provenance/license.
+A kernel read/write claim alone is not proof of a complete jailbreak.
 
-1. Public source release with a clear license and provenance.
-2. Reproducible evidence on `iPhone14,7` and the exact installed OS build.
-3. Independent review of the complete chain and its security assumptions.
-4. Demonstrated recovery path and documented failure behavior.
-5. Separate validation for rootless bootstrap, package management, tweak
-   injection, and semi-untethered restart behavior.
-
-## References
-
-- [The Apple Wiki — iOS 27.x jailbreak status](https://theapplewiki.com/wiki/Jailbreak/27.x)
-- [The Revealer Project — public announcement thread](https://www.nitter.cf/MasterMike88/status/2132528495485935716)
-- [iPhone 14 device research profile](https://www.getyahrootback.com/ios/devices/apple-iphone-14/)
-
-These references are leads for ongoing research, not a compatibility guarantee.
+The default VEXOR provider remains unavailable until those gates are met.

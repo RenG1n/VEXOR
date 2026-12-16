@@ -5,8 +5,8 @@ final class ResearchRoadmapTests: XCTestCase {
     func testDefaultRoadmapDoesNotClaimJailbreakReadiness() {
         let snapshot = DeviceSnapshot(
             deviceName: "Test device",
-            machineIdentifier: "iPhone14,7",
-            systemVersion: "27.2.1",
+            machineIdentifier: VEXORTargetProfile.machineIdentifier,
+            systemVersion: VEXORTargetProfile.operatingSystemVersion,
             systemName: "iOS",
             osBuildVersion: "TEST-BUILD",
             isSimulator: false
@@ -25,8 +25,8 @@ final class ResearchRoadmapTests: XCTestCase {
     func testMissingOSBuildRequiresAdditionalEvidence() {
         let snapshot = DeviceSnapshot(
             deviceName: "Test device",
-            machineIdentifier: "iPhone14,7",
-            systemVersion: "27.2.1",
+            machineIdentifier: VEXORTargetProfile.machineIdentifier,
+            systemVersion: VEXORTargetProfile.operatingSystemVersion,
             systemName: "iOS",
             osBuildVersion: nil,
             isSimulator: false
@@ -38,5 +38,41 @@ final class ResearchRoadmapTests: XCTestCase {
 
         XCTAssertEqual(milestone?.status, .requiresEvidence)
         XCTAssertTrue(milestone?.detail.contains("build string") ?? false)
+    }
+
+    func testDifferentDeviceCannotPassTheExactTargetGate() {
+        let snapshot = DeviceSnapshot(
+            deviceName: "Other iPhone",
+            machineIdentifier: "iPhone15,2",
+            systemVersion: VEXORTargetProfile.operatingSystemVersion,
+            systemName: "iOS",
+            osBuildVersion: "OTHER-BUILD",
+            isSimulator: false
+        )
+
+        let milestone = ResearchRoadmapService()
+            .milestones(for: snapshot)
+            .first { $0.id == "target-profile" }
+
+        XCTAssertEqual(milestone?.status, .requiresEvidence)
+        XCTAssertTrue(milestone?.detail.contains("iPhone14,7") ?? false)
+    }
+
+    func testSimulatorCannotPassThePhysicalTargetGate() {
+        let snapshot = DeviceSnapshot(
+            deviceName: "Simulator",
+            machineIdentifier: VEXORTargetProfile.machineIdentifier,
+            systemVersion: VEXORTargetProfile.operatingSystemVersion,
+            systemName: "iOS",
+            osBuildVersion: "SIMULATOR-BUILD",
+            isSimulator: true
+        )
+
+        let milestone = ResearchRoadmapService()
+            .milestones(for: snapshot)
+            .first { $0.id == "target-profile" }
+
+        XCTAssertEqual(milestone?.status, .requiresEvidence)
+        XCTAssertTrue(milestone?.detail.contains("simulator") ?? false)
     }
 }
