@@ -13,7 +13,7 @@ struct CapabilityRegistry {
             exploitReport = CapabilityReport(id: .exploit, status: .unsupported, detail: reason)
         }
 
-        let targetLabel = "\(target.machineIdentifier) / iOS \(target.operatingSystemVersion)"
+        let targetLabel = target.exactTargetDescription
         return [
             exploitReport,
             CapabilityReport(id: .privilegedAccess, status: .unavailable,
