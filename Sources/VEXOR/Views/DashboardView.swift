@@ -29,7 +29,7 @@ struct DashboardView: View {
                         }
                         Text("No verified exploit chain")
                             .font(.system(size: 24, weight: .semibold, design: .rounded))
-                        Text("VEXOR is currently in its diagnostic foundation stage. Activation remains disabled until a compatible exploit is validated.")
+                        Text("VEXOR is a diagnostic research build. Activation remains disabled until a compatible exploit is independently validated for this exact device and OS build.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Button {} label: {
@@ -46,7 +46,7 @@ struct DashboardView: View {
                     HStack {
                         Text("Research build")
                         Spacer()
-                        Text("v0.1.0").foregroundStyle(.secondary).monospaced()
+                        Text("v0.2.0-dev").foregroundStyle(.secondary).monospaced()
                     }
                     .font(.footnote)
                 }
@@ -78,6 +78,9 @@ struct DashboardView: View {
             Text("DEVICE").font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(.secondary)
             infoRow("Model identifier", snapshot.machineIdentifier)
             infoRow("System", "\(snapshot.systemName) \(snapshot.systemVersion)")
+            if let build = snapshot.osBuildVersion {
+                infoRow("OS build", build)
+            }
             infoRow("Device name", snapshot.deviceName)
         }
         .padding(20)
@@ -127,7 +130,7 @@ struct DashboardView: View {
         NavigationView {
             List {
                 Section("Project") {
-                    LabeledContent("Version", value: "0.1.0")
+                    LabeledContent("Version", value: "0.2.0-dev")
                     LabeledContent("Architecture goal", value: "Rootless")
                     LabeledContent("Activation goal", value: "Semi-untethered")
                 }
