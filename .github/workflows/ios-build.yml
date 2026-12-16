@@ -9,24 +9,27 @@ on:
 permissions:
   contents: read
 
+# Do not cancel an active build when another commit is pushed.
+# This keeps artifact generation deterministic while the project is evolving.
 concurrency:
   group: vexor-ios-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test-and-build:
     runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Report toolchain and simulator availability
+      - name: Report toolchain
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           xcrun --sdk iphonesimulator --show-sdk-version
           xcrun simctl list runtimes
-          xcrun simctl list devices available
+          xcodebuild -showsdks
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -34,7 +37,7 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Compile app and unit tests for iOS Simulator
+      - name: Compile app and unit-test bundle for Simulator
         run: |
           set -o pipefail
           xcodebuild \
@@ -58,19 +61,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build | tee device-build.log
 
-      - name: Package unsigned IPA
-        if: success()
+      - name: Package and validate unsigned IPA
         run: |
+          set -euo pipefail
           APP_PATH="build/DeviceDerivedData/Build/Products/Release-iphoneos/VEXOR.app"
           test -d "$APP_PATH"
+          test -f "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Info.plist"
           mkdir -p build/ipa/Payload
           ditto "$APP_PATH" build/ipa/Payload/VEXOR.app
           cd build/ipa
           ditto -c -k --sequesterRsrc --keepParent Payload VEXOR-unsigned.ipa
+          unzip -t VEXOR-unsigned.ipa
+          test -f Payload/VEXOR.app/Info.plist
           cp VEXOR-unsigned.ipa "$GITHUB_WORKSPACE/VEXOR-unsigned.ipa"
 
       - name: Upload unsigned IPA
-        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vexor-unsigned-ipa
@@ -98,3 +105,4 @@ jobs:
             simulator-build.log
             device-build.log
           if-no-files-found: ignore
+          retention-days: 14
