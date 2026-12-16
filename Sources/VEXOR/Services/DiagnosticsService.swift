@@ -2,9 +2,14 @@ import Foundation
 
 struct DiagnosticsService {
     private let exploitProvider: ExploitProvider
+    private let capabilityRegistry: CapabilityRegistry
 
-    init(exploitProvider: ExploitProvider = NoExploitProvider()) {
+    init(
+        exploitProvider: ExploitProvider = NoExploitProvider(),
+        capabilityRegistry: CapabilityRegistry = CapabilityRegistry()
+    ) {
         self.exploitProvider = exploitProvider
+        self.capabilityRegistry = capabilityRegistry
     }
 
     func runChecks() -> [DiagnosticItem] {
@@ -14,28 +19,33 @@ struct DiagnosticsService {
             operatingSystemVersion: snapshot.systemVersion
         )
         let assessment = exploitProvider.assessment(for: target)
+        let reports = capabilityRegistry.reports(for: target, assessment: assessment)
+        let exploitReport = reports.first { $0.id == .exploit }
+
+        let runtimeDetail = [
+            "\(snapshot.systemName) \(snapshot.systemVersion)",
+            snapshot.osBuildVersion.map { "Build \($0)" },
+            snapshot.machineIdentifier
+        ].compactMap { $0 }.joined(separator: " · ")
 
         let exploitState: DiagnosticItem.State
-        let exploitDetail: String
-        switch assessment {
-        case let .unavailable(reason):
-            exploitState = .unavailable
-            exploitDetail = reason
-        case let .requiresValidation(reason):
-            exploitState = .informational
-            exploitDetail = reason
-        case let .unsupported(reason):
-            exploitState = .unavailable
-            exploitDetail = reason
+        switch exploitReport?.status {
+        case .available: exploitState = .passed
+        case .requiresValidation: exploitState = .informational
+        case .unavailable, .unsupported, .none: exploitState = .unavailable
+        }
+
+        let capabilityItems = reports.filter { $0.id != .exploit }.map { report in
+            DiagnosticItem(
+                id: "capability-\(report.id.rawValue)",
+                title: report.id.title,
+                detail: report.detail,
+                state: report.status == .available ? .passed : .unavailable
+            )
         }
 
         return [
-            DiagnosticItem(
-                id: "runtime",
-                title: "Runtime identification",
-                detail: "\(snapshot.systemName) \(snapshot.systemVersion) · \(snapshot.machineIdentifier)",
-                state: .passed
-            ),
+            DiagnosticItem(id: "runtime", title: "Runtime identification", detail: runtimeDetail, state: .passed),
             DiagnosticItem(
                 id: "environment",
                 title: "Execution environment",
@@ -45,15 +55,9 @@ struct DiagnosticsService {
             DiagnosticItem(
                 id: "exploit",
                 title: exploitProvider.displayName,
-                detail: exploitDetail,
+                detail: exploitReport?.detail ?? "No exploit assessment is available.",
                 state: exploitState
-            ),
-            DiagnosticItem(
-                id: "privileges",
-                title: "Privileged access",
-                detail: "Kernel and root privileges have not been obtained.",
-                state: .informational
             )
-        ]
+        ] + capabilityItems
     }
 }
