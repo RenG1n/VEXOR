@@ -16,7 +16,8 @@ struct DiagnosticsService {
         let snapshot = DeviceSnapshot.capture()
         let target = ExploitTarget(
             machineIdentifier: snapshot.machineIdentifier,
-            operatingSystemVersion: snapshot.systemVersion
+            operatingSystemVersion: snapshot.systemVersion,
+            osBuildVersion: snapshot.osBuildVersion
         )
         let assessment = exploitProvider.assessment(for: target)
         let reports = capabilityRegistry.reports(for: target, assessment: assessment)
