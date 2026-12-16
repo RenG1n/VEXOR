@@ -75,4 +75,31 @@ final class ResearchRoadmapTests: XCTestCase {
         XCTAssertEqual(milestone?.status, .requiresEvidence)
         XCTAssertTrue(milestone?.detail.contains("simulator") ?? false)
     }
+
+    func testVerifiedExploitProviderMarksOnlyExploitMilestoneVerified() {
+        let snapshot = DeviceSnapshot(
+            deviceName: "Test device",
+            machineIdentifier: VEXORTargetProfile.machineIdentifier,
+            systemVersion: VEXORTargetProfile.operatingSystemVersion,
+            systemName: "iOS",
+            osBuildVersion: "TEST-BUILD",
+            isSimulator: false
+        )
+        let service = ResearchRoadmapService(exploitProvider: VerifiedTestExploitProvider())
+
+        let milestones = service.milestones(for: snapshot)
+
+        XCTAssertEqual(milestones.first(where: { $0.id == "compatible-exploit" })?.status, .verified)
+        XCTAssertTrue(milestones.filter { $0.id != "target-profile" && $0.id != "compatible-exploit" }
+            .allSatisfy { $0.status == .notImplemented })
+    }
+}
+
+private struct VerifiedTestExploitProvider: ExploitProvider {
+    let identifier = "test.verified-provider"
+    let displayName = "Verified test provider"
+
+    func assessment(for target: ExploitTarget) -> ExploitAssessment {
+        .available(reason: "Test-only verified assessment for \(target.exactTargetDescription).")
+    }
 }
