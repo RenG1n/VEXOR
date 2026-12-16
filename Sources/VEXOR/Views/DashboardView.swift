@@ -17,7 +17,7 @@ struct DashboardView: View {
     }
 
     private var home: some View {
-        NavigationStack {
+        NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     header
@@ -85,7 +85,7 @@ struct DashboardView: View {
     }
 
     private var checks: some View {
-        NavigationStack {
+        NavigationView {
             List(diagnostics.runChecks()) { item in
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: icon(for: item.state))
@@ -106,19 +106,25 @@ struct DashboardView: View {
     }
 
     private var packages: some View {
-        NavigationStack {
-            ContentUnavailableView(
-                "No package manager",
-                systemImage: "shippingbox",
-                description: Text("Package installation is not implemented. A compatible bootstrap must be researched and validated first.")
-            )
+        NavigationView {
+            VStack(spacing: 14) {
+                Image(systemName: "shippingbox")
+                    .font(.system(size: 42))
+                    .foregroundStyle(.secondary)
+                Text("No package manager").font(.title3.weight(.semibold))
+                Text("Package installation is not implemented. A compatible bootstrap must be researched and validated first.")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 28)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Packages")
         }
     }
 
     private var settings: some View {
-        NavigationStack {
+        NavigationView {
             List {
                 Section("Project") {
                     LabeledContent("Version", value: "0.1.0")
