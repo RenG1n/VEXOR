@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest commit's CI run queued for this branch.
+concurrency:
+  group: vexor-ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-and-build:
     runs-on: macos-15
