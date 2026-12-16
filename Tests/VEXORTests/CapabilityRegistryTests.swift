@@ -23,4 +23,21 @@ final class CapabilityRegistryTests: XCTestCase {
         )
         XCTAssertEqual(reports.first(where: { $0.id == .exploit })?.status, .requiresValidation)
     }
+
+    func testRegistryCanRepresentVerifiedExploitAssessment() {
+        let target = ExploitTarget(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "TEST-BUILD"
+        )
+        let reports = CapabilityRegistry().reports(
+            for: target,
+            assessment: .available(reason: "Exact-target evidence was independently validated.")
+        )
+
+        XCTAssertEqual(
+            reports.first(where: { $0.id == .exploit })?.status,
+            .available
+        )
+    }
 }
