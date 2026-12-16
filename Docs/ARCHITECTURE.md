@@ -5,28 +5,37 @@
 VEXOR is a SwiftUI research shell. It separates presentation, device metadata,
 diagnostic models, and read-only services.
 
-- `App/`: application lifecycle and root scene
-- `Views/`: screens and navigation
-- `Components/`: reusable visual components
-- `Models/`: immutable data models
-- `Services/`: diagnostics and compatibility-provider boundary
-- `Tests/VEXORTests/`: unit tests for provider contracts and capability state
+- App/: application lifecycle and root scene
+- Views/: screens and navigation
+- Components/: reusable visual components
+- Models/: immutable data models and diagnostic report formatting
+- Services/: diagnostics and compatibility-provider boundary
+- Tests/VEXORTests/: unit tests for provider contracts, capability state,
+  diagnostic report formatting, and privacy guarantees
 
 ## Provider boundary
 
-`ExploitProvider` accepts a target containing the hardware machine identifier,
+ExploitProvider accepts a target containing the hardware machine identifier,
 iOS marketing version, and best-effort Darwin OS build string. It returns an
-explicit assessment. The default `NoExploitProvider` always reports unavailable.
+explicit assessment. The default NoExploitProvider always reports unavailable.
 This is an interface boundary only: it does not contain exploit code or perform
 privileged operations.
 
 Future implementations must not report support based on a marketing OS version
 alone. Exact build compatibility and reproducible evidence are required. See
-[RESEARCH_GATES.md](RESEARCH_GATES.md).
+RESEARCH_GATES.md.
+
+## Diagnostic reporting
+
+DiagnosticsService accepts a DeviceSnapshot so the dashboard and the Checks
+screen can use one consistent capture during refresh. DiagnosticReport formats
+that snapshot and the check results as plain text. The export path excludes the
+user-assigned device name, serial number, and UDID, and uses the native share
+sheet only after an explicit user action.
 
 ## Build configuration
 
-XcodeGen defines the app and unit-test targets plus an explicit `VEXOR` scheme.
+XcodeGen defines the app and unit-test targets plus an explicit VEXOR scheme.
 The CI workflow compiles the app and test bundle for a generic Simulator target.
 Where a simulator runtime is installed on the hosted runner, CI can execute the
 test suite against an available iPhone simulator. The device build is separate

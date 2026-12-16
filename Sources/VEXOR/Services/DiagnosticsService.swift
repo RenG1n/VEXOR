@@ -12,8 +12,7 @@ struct DiagnosticsService {
         self.capabilityRegistry = capabilityRegistry
     }
 
-    func runChecks() -> [DiagnosticItem] {
-        let snapshot = DeviceSnapshot.capture()
+    func runChecks(snapshot: DeviceSnapshot = DeviceSnapshot.capture()) -> [DiagnosticItem] {
         let target = ExploitTarget(
             machineIdentifier: snapshot.machineIdentifier,
             operatingSystemVersion: snapshot.systemVersion,
@@ -40,11 +39,21 @@ struct DiagnosticsService {
         }
 
         let capabilityItems = reports.filter { $0.id != .exploit }.map { report in
-            DiagnosticItem(
+            let state: DiagnosticItem.State
+            switch report.status {
+            case .available:
+                state = .passed
+            case .requiresValidation:
+                state = .informational
+            case .unavailable, .unsupported:
+                state = .unavailable
+            }
+
+            return DiagnosticItem(
                 id: "capability-\(report.id.rawValue)",
                 title: report.id.title,
                 detail: report.detail,
-                state: report.status == .available ? .passed : .unavailable
+                state: state
             )
         }
 

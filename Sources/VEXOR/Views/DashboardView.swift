@@ -2,9 +2,13 @@ import SwiftUI
 
 struct DashboardView: View {
     @State private var selectedTab = 0
+    @State private var snapshot = DeviceSnapshot.capture()
+    @State private var diagnosticItems = DiagnosticsService().runChecks()
     private let diagnostics = DiagnosticsService()
 
-    private var snapshot: DeviceSnapshot { .capture() }
+    private var reportText: String {
+        DiagnosticReport(snapshot: snapshot, items: diagnosticItems).plainText
+    }
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -43,10 +47,24 @@ struct DashboardView: View {
                     .padding(20)
                     .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 24))
                     deviceCard
+                    HStack(spacing: 12) {
+                        Button(action: refreshDiagnostics) {
+                            Label("Refresh", systemImage: "arrow.clockwise")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+
+                        ShareLink(item: reportText) {
+                            Label("Export report", systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color(red: 0.48, green: 0.32, blue: 0.85))
+                    }
                     HStack {
                         Text("Research build")
                         Spacer()
-                        Text("v0.2.0-dev").foregroundStyle(.secondary).monospaced()
+                        Text("v0.3.0-dev").foregroundStyle(.secondary).monospaced()
                     }
                     .font(.footnote)
                 }
@@ -78,10 +96,8 @@ struct DashboardView: View {
             Text("DEVICE").font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(.secondary)
             infoRow("Model identifier", snapshot.machineIdentifier)
             infoRow("System", "\(snapshot.systemName) \(snapshot.systemVersion)")
-            if let build = snapshot.osBuildVersion {
-                infoRow("OS build", build)
-            }
-            infoRow("Device name", snapshot.deviceName)
+            infoRow("OS build", snapshot.osBuildVersion ?? "Unavailable")
+            infoRow("Environment", snapshot.isSimulator ? "Simulator" : "Physical device")
         }
         .padding(20)
         .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 24))
@@ -89,7 +105,7 @@ struct DashboardView: View {
 
     private var checks: some View {
         NavigationView {
-            List(diagnostics.runChecks()) { item in
+            List(diagnosticItems) { item in
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: icon(for: item.state))
                         .foregroundStyle(color(for: item.state))
@@ -130,7 +146,7 @@ struct DashboardView: View {
         NavigationView {
             List {
                 Section("Project") {
-                    LabeledContent("Version", value: "0.2.0-dev")
+                    LabeledContent("Version", value: "0.3.0-dev")
                     LabeledContent("Architecture goal", value: "Rootless")
                     LabeledContent("Activation goal", value: "Semi-untethered")
                 }
@@ -139,11 +155,21 @@ struct DashboardView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
+                Section("Diagnostic export") {
+                    Text("The report includes the hardware model, iOS version, OS build, environment, and check results. It excludes the device name, serial number, and UDID.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             .scrollContentBackground(.hidden)
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Settings")
         }
+    }
+
+    private func refreshDiagnostics() {
+        snapshot = .capture()
+        diagnosticItems = diagnostics.runChecks(snapshot: snapshot)
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {
