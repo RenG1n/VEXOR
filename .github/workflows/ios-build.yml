@@ -14,13 +14,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  test-and-build:
     runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode
+      - name: Report toolchain
         run: |
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
@@ -31,25 +31,26 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build for iOS Simulator
+      - name: Run unit tests and build
         run: |
           set -o pipefail
           xcodebuild \
             -project VEXOR.xcodeproj \
             -scheme VEXOR \
-            -destination 'generic/platform=iOS Simulator' \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -derivedDataPath build/DerivedData \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
-            build | tee xcodebuild.log
+            test | tee xcodebuild.log
 
-      - name: Package build artifact
+      - name: Package simulator app
         if: success()
         run: |
-          APP_PATH="$(find ~/Library/Developer/Xcode/DerivedData -path '*/Build/Products/Debug-iphonesimulator/VEXOR.app' -print -quit)"
-          test -n "$APP_PATH"
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphonesimulator/VEXOR.app"
+          test -d "$APP_PATH"
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" vexor-ios-simulator-build.zip
 
-      - name: Upload build artifact
+      - name: Upload simulator build
         if: success()
         uses: actions/upload-artifact@v4
         with:
