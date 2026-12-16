@@ -23,6 +23,7 @@ jobs:
       - name: Report toolchain
         run: |
           xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
           xcrun --sdk iphonesimulator --show-sdk-version
 
       - name: Install XcodeGen
@@ -31,37 +32,65 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Run unit tests and build
+      - name: Run unit tests
         run: |
           set -o pipefail
           xcodebuild \
             -project VEXOR.xcodeproj \
             -scheme VEXOR \
             -destination 'platform=iOS Simulator,name=iPhone 16' \
-            -derivedDataPath build/DerivedData \
+            -derivedDataPath build/SimulatorDerivedData \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
-            test | tee xcodebuild.log
+            test | tee simulator-tests.log
 
-      - name: Package simulator app
+      - name: Build unsigned iOS device app
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project VEXOR.xcodeproj \
+            -scheme VEXOR \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DeviceDerivedData \
+            -configuration Release \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee device-build.log
+
+      - name: Package unsigned IPA
         if: success()
         run: |
-          APP_PATH="build/DerivedData/Build/Products/Debug-iphonesimulator/VEXOR.app"
+          APP_PATH="build/DeviceDerivedData/Build/Products/Release-iphoneos/VEXOR.app"
           test -d "$APP_PATH"
-          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" vexor-ios-simulator-build.zip
+          mkdir -p build/ipa/Payload
+          ditto "$APP_PATH" build/ipa/Payload/VEXOR.app
+          cd build/ipa
+          ditto -c -k --sequesterRsrc --keepParent Payload VEXOR-unsigned.ipa
+          cp VEXOR-unsigned.ipa "$GITHUB_WORKSPACE/VEXOR-unsigned.ipa"
 
-      - name: Upload simulator build
+      - name: Upload unsigned IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vexor-unsigned-ipa
+          path: VEXOR-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload simulator app
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vexor-ios-simulator-build
-          path: vexor-ios-simulator-build.zip
+          path: build/SimulatorDerivedData/Build/Products/Debug-iphonesimulator/VEXOR.app
           if-no-files-found: error
+          retention-days: 30
 
-      - name: Upload build log on failure
+      - name: Upload build logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: vexor-build-log
-          path: xcodebuild.log
+          name: vexor-build-logs
+          path: |
+            simulator-tests.log
+            device-build.log
           if-no-files-found: ignore
