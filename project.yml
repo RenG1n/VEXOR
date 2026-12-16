@@ -1,0 +1,24 @@
+name: VEXOR
+options:
+  bundleIdPrefix: dev.vexor
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    PRODUCT_BUNDLE_IDENTIFIER: dev.vexor.app
+    INFOPLIST_KEY_CFBundleDisplayName: VEXOR
+    INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  VEXOR:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/VEXOR
+    settings:
+      base:
+        PRODUCT_NAME: VEXOR
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
