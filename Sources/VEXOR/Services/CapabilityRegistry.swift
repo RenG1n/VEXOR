@@ -5,6 +5,8 @@ struct CapabilityRegistry {
     func reports(for target: ExploitTarget, assessment: ExploitAssessment) -> [CapabilityReport] {
         let exploitReport: CapabilityReport
         switch assessment {
+        case let .available(reason):
+            exploitReport = CapabilityReport(id: .exploit, status: .available, detail: reason)
         case let .unavailable(reason):
             exploitReport = CapabilityReport(id: .exploit, status: .unavailable, detail: reason)
         case let .requiresValidation(reason):
