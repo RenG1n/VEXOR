@@ -2,17 +2,19 @@
 
 ## Unreleased
 
-- Added a research roadmap that distinguishes verified target identification,
-  blocked exploit prerequisites, and unimplemented jailbreak components.
-- Added tests to ensure the default roadmap never claims jailbreak readiness.
+- Updated the iPhone14,7 / iOS 27.2.1 compatibility assessment from the
+  December 16, 2026 public research snapshot.
+- Documented the Terminus announcement as an unverified research claim rather
+  than a released jailbreak or a complete exploit chain.
 
 ## 0.3.0-dev — 2026-12-16
 
+- Added a research roadmap that distinguishes verified target identification,
+  blocked exploit prerequisites, and unimplemented jailbreak components.
+- Added tests to ensure the default roadmap never claims jailbreak readiness.
 - Added a privacy-conscious diagnostic report export.
 - Added refreshable device diagnostics.
 - Added report and pending-validation state tests.
-- Added a research roadmap for exploit evidence, privileged access, bootstrap,
-  package manager integration, and semi-untethered activation.
 - Updated the project version to 0.3.0 (build 3).
 
 ## 0.2.0-dev — 2026-12-16
