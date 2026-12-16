@@ -53,8 +53,9 @@ profile (or through a supported sideloading workflow) before installation on a
 physical iPhone.
 
 See [Docs/BUILDING_ON_WINDOWS.md](Docs/BUILDING_ON_WINDOWS.md) for the Windows
-workflow and [Docs/CAPABILITY_MODEL.md](Docs/CAPABILITY_MODEL.md) for the
-capability reporting design.
+workflow, [Docs/CAPABILITY_MODEL.md](Docs/CAPABILITY_MODEL.md) for capability
+reporting, and [Docs/TARGET_COMPATIBILITY.md](Docs/TARGET_COMPATIBILITY.md) for
+the current iPhone 14 / iOS 27.2.1 research assessment.
 
 ## Research and safety
 
