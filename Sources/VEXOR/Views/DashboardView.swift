@@ -1,0 +1,163 @@
+import SwiftUI
+
+struct DashboardView: View {
+    @State private var selectedTab = 0
+    private let diagnostics = DiagnosticsService()
+
+    private var snapshot: DeviceSnapshot { .capture() }
+
+    var body: some View {
+        TabView(selection: $selectedTab) {
+            home.tag(0).tabItem { Label("Home", systemImage: "square.grid.2x2.fill") }
+            checks.tag(1).tabItem { Label("Checks", systemImage: "checkmark.shield") }
+            packages.tag(2).tabItem { Label("Packages", systemImage: "shippingbox") }
+            settings.tag(3).tabItem { Label("Settings", systemImage: "gearshape") }
+        }
+        .tint(Color(red: 0.68, green: 0.48, blue: 1.0))
+    }
+
+    private var home: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    header
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Jailbreak status").font(.headline)
+                            Spacer()
+                            StatusPill(title: "Unavailable", tint: .orange)
+                        }
+                        Text("No verified exploit chain")
+                            .font(.system(size: 24, weight: .semibold, design: .rounded))
+                        Text("VEXOR is currently in its diagnostic foundation stage. Activation remains disabled until a compatible exploit is validated.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        Button {} label: {
+                            Label("Activation unavailable", systemImage: "lock.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.gray)
+                        .disabled(true)
+                    }
+                    .padding(20)
+                    .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 24))
+                    deviceCard
+                    HStack {
+                        Text("Research build")
+                        Spacer()
+                        Text("v0.1.0").foregroundStyle(.secondary).monospaced()
+                    }
+                    .font(.footnote)
+                }
+                .padding(20)
+            }
+            .background(Color(red: 0.035, green: 0.035, blue: 0.055))
+            .navigationBarHidden(true)
+        }
+    }
+
+    private var header: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("VEXOR").font(.system(size: 30, weight: .black, design: .rounded)).tracking(2)
+                Text("iOS research environment").font(.subheadline).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "bolt.shield.fill")
+                .font(.system(size: 25))
+                .foregroundStyle(Color.purple)
+                .frame(width: 52, height: 52)
+                .background(.purple.opacity(0.14), in: RoundedRectangle(cornerRadius: 16))
+        }
+        .padding(.top, 12)
+    }
+
+    private var deviceCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("DEVICE").font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(.secondary)
+            infoRow("Model identifier", snapshot.machineIdentifier)
+            infoRow("System", "\(snapshot.systemName) \(snapshot.systemVersion)")
+            infoRow("Device name", snapshot.deviceName)
+        }
+        .padding(20)
+        .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 24))
+    }
+
+    private var checks: some View {
+        NavigationStack {
+            List(diagnostics.runChecks()) { item in
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: icon(for: item.state))
+                        .foregroundStyle(color(for: item.state))
+                        .frame(width: 24)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.title).font(.headline)
+                        Text(item.detail).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 6)
+                .listRowBackground(Color.white.opacity(0.04))
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color(red: 0.035, green: 0.035, blue: 0.055))
+            .navigationTitle("Diagnostics")
+        }
+    }
+
+    private var packages: some View {
+        NavigationStack {
+            ContentUnavailableView(
+                "No package manager",
+                systemImage: "shippingbox",
+                description: Text("Package installation is not implemented. A compatible bootstrap must be researched and validated first.")
+            )
+            .background(Color(red: 0.035, green: 0.035, blue: 0.055))
+            .navigationTitle("Packages")
+        }
+    }
+
+    private var settings: some View {
+        NavigationStack {
+            List {
+                Section("Project") {
+                    LabeledContent("Version", value: "0.1.0")
+                    LabeledContent("Architecture goal", value: "Rootless")
+                    LabeledContent("Activation goal", value: "Semi-untethered")
+                }
+                Section("Transparency") {
+                    Text("This build does not contain an exploit, bypass, bootstrap, tweak injection, or persistence mechanism.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(Color(red: 0.035, green: 0.035, blue: 0.055))
+            .navigationTitle("Settings")
+        }
+    }
+
+    private func infoRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(value).font(.system(.footnote, design: .monospaced)).multilineTextAlignment(.trailing)
+        }
+    }
+
+    private func icon(for state: DiagnosticItem.State) -> String {
+        switch state {
+        case .passed: return "checkmark.circle.fill"
+        case .informational: return "info.circle.fill"
+        case .unavailable: return "xmark.circle.fill"
+        }
+    }
+
+    private func color(for state: DiagnosticItem.State) -> Color {
+        switch state {
+        case .passed: return .green
+        case .informational: return .blue
+        case .unavailable: return .orange
+        }
+    }
+}
