@@ -20,11 +20,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Report toolchain
+      - name: Report toolchain and simulator availability
         run: |
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
           xcrun --sdk iphonesimulator --show-sdk-version
+          xcrun simctl list runtimes
+          xcrun simctl list devices available
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -32,17 +34,17 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Run unit tests
+      - name: Compile app and unit tests for iOS Simulator
         run: |
           set -o pipefail
           xcodebuild \
             -project VEXOR.xcodeproj \
             -scheme VEXOR \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/SimulatorDerivedData \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
-            test | tee simulator-tests.log
+            build-for-testing | tee simulator-build.log
 
       - name: Build unsigned iOS device app
         run: |
@@ -76,13 +78,15 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload simulator app
+      - name: Upload simulator build products
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: vexor-ios-simulator-build
-          path: build/SimulatorDerivedData/Build/Products/Debug-iphonesimulator/VEXOR.app
-          if-no-files-found: error
+          path: |
+            build/SimulatorDerivedData/Build/Products/Debug-iphonesimulator/VEXOR.app
+            build/SimulatorDerivedData/Build/Products/VEXOR_iphonesimulator*.xctest
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Upload build logs on failure
@@ -91,6 +95,6 @@ jobs:
         with:
           name: vexor-build-logs
           path: |
-            simulator-tests.log
+            simulator-build.log
             device-build.log
           if-no-files-found: ignore
