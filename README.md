@@ -25,7 +25,8 @@ independently validated on the exact hardware and OS build.
 - Central capability registry for exploit, privileges, bootstrap, package
   manager, tweak injection, and persistence
 - Unit tests for provider and capability-state behavior
-- GitHub Actions workflow for simulator tests and unsigned device packaging
+- CI compilation of the app and unit-test bundle for iOS Simulator
+- Unsigned device-app packaging and IPA archive validation
 
 ## Not implemented
 
@@ -40,11 +41,16 @@ simulating success.
 
 ## Build and artifacts
 
-The GitHub Actions workflow tests the app in the iOS Simulator and builds an
-**unsigned device IPA**. The unsigned IPA is a packaging artifact, not a
-ready-to-install signed app. It must be signed with a valid Apple development
-certificate and provisioning profile (or through a supported sideloading
-workflow) before installation on a physical iPhone.
+GitHub Actions compiles the app and unit-test bundle for the generic iOS
+Simulator destination, then builds the app for generic iOS device and packages
+an **unsigned device IPA**. The simulator build is compile-only: the workflow
+does not claim to execute XCTest cases because the hosted runner may not have
+an installed simulator runtime.
+
+The unsigned IPA is a packaging artifact, not a ready-to-install signed app.
+It must be signed with a valid Apple development certificate and provisioning
+profile (or through a supported sideloading workflow) before installation on a
+physical iPhone.
 
 See [Docs/BUILDING_ON_WINDOWS.md](Docs/BUILDING_ON_WINDOWS.md) for the Windows
 workflow and [Docs/CAPABILITY_MODEL.md](Docs/CAPABILITY_MODEL.md) for the
