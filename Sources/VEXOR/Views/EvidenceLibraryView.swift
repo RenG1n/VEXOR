@@ -6,6 +6,7 @@ struct EvidenceLibraryView: View {
     @State private var showingAddForm = false
     @State private var showingExporter = false
     @State private var showingImporter = false
+    @State private var showingHistory = false
     @State private var backupDocument: EvidenceBackupDocument?
     @State private var backupMessage: String?
     @State private var selectedCandidate: EvidenceCandidate?
@@ -33,6 +34,16 @@ struct EvidenceLibraryView: View {
                     emptyState
                 } else {
                     List {
+                        if let warning = store.storageWarning {
+                            Section("Storage warning") {
+                                Label(warning, systemImage: "exclamationmark.triangle.fill")
+                                    .font(.footnote)
+                                    .foregroundStyle(.orange)
+                                Text("Editing and deletion are paused. Import a valid JSON backup to restore the library.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                         Section {
                             Text("Saved entries are research leads only. Adding a source does not verify its claims or enable any jailbreak capability.")
                                 .font(.footnote)
@@ -99,15 +110,26 @@ struct EvidenceLibraryView: View {
                     .accessibilityLabel("Backup options")
 
                     Button {
+                        showingHistory = true
+                    } label: {
+                        Image(systemName: "clock.arrow.circlepath")
+                    }
+                    .accessibilityLabel("Change history")
+
+                    Button {
                         showingAddForm = true
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .disabled(store.storageWarning != nil)
                     .accessibilityLabel("Add research lead")
                 }
             }
             .sheet(isPresented: $showingAddForm) {
                 AddEvidenceCandidateView(store: store)
+            }
+            .sheet(isPresented: $showingHistory) {
+                EvidenceHistoryView(events: store.history)
             }
             .sheet(item: $selectedCandidate) { candidate in
                 EvidenceCandidateDetailView(candidate: candidate, store: store)
@@ -377,6 +399,7 @@ private struct EvidenceCandidateDetailView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Edit") { showingEditor = true }
+                        .disabled(store.storageWarning != nil)
                 }
             }
             .sheet(isPresented: $showingEditor) {
@@ -474,6 +497,54 @@ private struct EditEvidenceCandidateView: View {
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+}
+
+
+private struct EvidenceHistoryView: View {
+    let events: [EvidenceChangeEvent]
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationView {
+            Group {
+                if events.isEmpty {
+                    VStack(spacing: 10) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.system(size: 36))
+                            .foregroundStyle(.secondary)
+                        Text("No changes recorded").font(.headline)
+                        Text("Creating, editing, deleting, and importing research leads will appear here.")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List(events) { event in
+                        VStack(alignment: .leading, spacing: 5) {
+                            HStack {
+                                Text(event.action.title).font(.subheadline.weight(.semibold))
+                                Spacer()
+                                Text(event.timestamp.formatted(date: .abbreviated, time: .shortened))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Text(event.target).font(.footnote)
+                            Text(event.detail).font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+            .navigationTitle("Change history")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 }
