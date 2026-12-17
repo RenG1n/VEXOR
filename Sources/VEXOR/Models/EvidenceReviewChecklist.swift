@@ -51,7 +51,7 @@ struct EvidenceReviewChecklist: Codable, Equatable {
     }
 
     var completedCount: Int {
-        EvidenceReviewCriterion.allCases.filter(isComplete).count
+        EvidenceReviewCriterion.allCases.filter { isComplete($0) }.count
     }
 
     var totalCount: Int {
