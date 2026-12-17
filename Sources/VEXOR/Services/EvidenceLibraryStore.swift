@@ -131,7 +131,7 @@ final class EvidenceLibraryStore: ObservableObject {
         record(
             action: .reviewChecklistUpdated,
             candidate: candidates[index],
-            detail: "Updated self-reported review checklist (\(checklist.completedCount)/\\(checklist.totalCount))"
+            detail: "Updated self-reported review checklist (\(checklist.completedCount)/\(checklist.totalCount))"
         )
         persist()
     }
