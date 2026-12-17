@@ -68,4 +68,19 @@ final class EvidenceIntegrityAuditTests: XCTestCase {
         let issues = EvidenceIntegrityAudit.inspect([first, second])
         XCTAssertTrue(issues.contains { $0.id.hasPrefix("duplicate-target-") && $0.severity == .warning })
     }
+    func testMissingTargetFieldsAndEmptyCategoryAreReported() {
+        let candidate = EvidenceCandidate(
+            machineIdentifier: " ",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "",
+            sourceURL: URL(string: "https://research.example.org/report")!,
+            notes: "",
+            category: " "
+        )
+
+        let issues = EvidenceIntegrityAudit.inspect([candidate])
+        XCTAssertTrue(issues.contains { $0.id == "missing-\(candidate.id.uuidString)" && $0.severity == .error })
+        XCTAssertTrue(issues.contains { $0.id == "category-\(candidate.id.uuidString)" && $0.severity == .warning })
+    }
+
 }
