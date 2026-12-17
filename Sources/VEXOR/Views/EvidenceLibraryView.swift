@@ -40,8 +40,16 @@ struct EvidenceLibraryView: View {
                                 .listRowBackground(Color.white.opacity(0.04))
                         }
 
-                        Section("Saved research leads · \(store.candidates.count)") {
-                            ForEach(store.candidates) { candidate in
+                        Section {
+                            Picker("Category", selection: $selectedCategory) {
+                                ForEach(filterCategories, id: \.self) { category in
+                                    Text(category).tag(category)
+                                }
+                            }
+                        }
+
+                        Section("Research leads · \(filteredCandidates.count) / \(store.candidates.count)") {
+                            ForEach(filteredCandidates) { candidate in
                                 candidateRowButton(candidate)
                                     .listRowBackground(Color.white.opacity(0.04))
                                     .swipeActions {
