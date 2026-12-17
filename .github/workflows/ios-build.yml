@@ -12,7 +12,7 @@ permissions:
 # Keep only the newest commit's CI run queued for this branch.
 concurrency:
   group: vexor-ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   test-and-build:
@@ -80,7 +80,7 @@ jobs:
               CODE_SIGNING_ALLOWED=NO \
               test | tee simulator-tests.log
           else
-            echo "No available iPhone Simulator runtime; test bundle was compiled in the previous step." | tee simulator-tests.log
+            echo "ERROR: No available iPhone Simulator runtime; refusing to report an unexecuted test suite as passed." | tee simulator-tests.log\n            exit 1
           fi
 
       - name: Build unsigned iOS device app
