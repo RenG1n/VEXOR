@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @State private var selectedTab = 0
+    @StateObject private var evidenceStore = EvidenceLibraryStore()
     @State private var snapshot = DeviceSnapshot.capture()
     @State private var diagnosticItems: [DiagnosticItem] = []
     @State private var lastCheckedAt: Date?
@@ -17,7 +18,8 @@ struct DashboardView: View {
             checks.tag(1).tabItem { Label("Checks", systemImage: "checkmark.shield") }
             packages.tag(2).tabItem { Label("Packages", systemImage: "shippingbox") }
             roadmap.tag(3).tabItem { Label("Roadmap", systemImage: "list.bullet") }
-            settings.tag(4).tabItem { Label("Settings", systemImage: "gearshape") }
+            EvidenceLibraryView(store: evidenceStore).tag(4).tabItem { Label("Evidence", systemImage: "doc.text.magnifyingglass") }
+            settings.tag(5).tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .tint(Color(red: 0.68, green: 0.48, blue: 1.0))
         .onAppear(perform: refreshDiagnostics)
@@ -76,7 +78,7 @@ struct DashboardView: View {
                     HStack {
                         Text("Research build")
                         Spacer()
-                        Text("v0.5.0-dev").foregroundStyle(.secondary).monospaced()
+                        Text("v0.6.0-dev").foregroundStyle(.secondary).monospaced()
                     }
                     .font(.footnote)
                 }
@@ -175,7 +177,7 @@ struct DashboardView: View {
         NavigationView {
             List {
                 Section("Project") {
-                    LabeledContent("Version", value: "0.5.0-dev")
+                    LabeledContent("Version", value: "0.6.0-dev")
                     LabeledContent("Architecture goal", value: "Rootless")
                     LabeledContent("Activation goal", value: "Semi-untethered")
                 }
