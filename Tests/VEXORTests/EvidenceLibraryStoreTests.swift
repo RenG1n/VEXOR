@@ -57,6 +57,67 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         XCTAssertEqual(candidate.updatedAt, candidate.addedAt)
     }
 
+
+    func testCandidateCanBeEditedAndPersistsUpdatedValues() throws {
+        let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let store = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        try store.addCandidate(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "22D_TEST",
+            source: "https://research.example.org/original",
+            notes: "Before",
+            category: "General"
+        )
+        let original = try XCTUnwrap(store.candidates.first)
+        try store.updateCandidate(
+            id: original.id,
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.2",
+            osBuildVersion: "22E_TEST",
+            source: "https://research.example.org/updated",
+            notes: "After",
+            category: "Kernel"
+        )
+        let updated = try XCTUnwrap(store.candidate(id: original.id))
+        XCTAssertEqual(updated.id, original.id)
+        XCTAssertEqual(updated.addedAt, original.addedAt)
+        XCTAssertGreaterThanOrEqual(updated.updatedAt, original.updatedAt)
+        XCTAssertEqual(updated.operatingSystemVersion, "27.2.2")
+        XCTAssertEqual(updated.category, "Kernel")
+        XCTAssertEqual(updated.notes, "After")
+
+        let reloaded = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        XCTAssertEqual(reloaded.candidate(id: original.id)?.sourceURL.absoluteString, "https://research.example.org/updated")
+    }
+
+    func testEditRejectsInvalidSourceWithoutChangingRecord() throws {
+        let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let store = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        try store.addCandidate(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "22D_TEST",
+            source: "https://research.example.org/original",
+            notes: "Keep"
+        )
+        let original = try XCTUnwrap(store.candidates.first)
+        XCTAssertThrowsError(try store.updateCandidate(
+            id: original.id,
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "22D_TEST",
+            source: "file:///private/data",
+            notes: "Changed",
+            category: "General"
+        ))
+        XCTAssertEqual(store.candidate(id: original.id), original)
+    }
+
     func testCandidateCanBeRemoved() throws {
         let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
