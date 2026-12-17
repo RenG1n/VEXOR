@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0-dev — 2026-12-17
+
+- Added a local integrity audit for duplicate IDs, incomplete target metadata, invalid HTTPS sources, empty categories, and repeated exact targets.
+- Added a live integrity summary to the Evidence screen.
+- Added unit tests for clean records, duplicate identifiers, invalid sources, and duplicate targets.
+- Kept the audit read-only; it does not modify records or verify exploit claims.
+- Updated app version to 1.2.0 (build 12).
+
+
 ## 1.1.0-dev — 2026-12-17
 
 - Added a persistent local audit history for create, edit, delete, and backup import events.
