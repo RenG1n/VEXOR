@@ -290,6 +290,9 @@ struct EvidenceLibraryView: View {
             Label(candidate.validationLabel, systemImage: "clock.badge.questionmark")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.orange)
+            Text("Review checklist: \\(candidate.reviewChecklist.completedCount)/\\(candidate.reviewChecklist.totalCount)")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
             Text("Added \(candidate.addedAt.formatted(date: .abbreviated, time: .shortened))")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
@@ -421,6 +424,32 @@ private struct EvidenceCandidateDetailView: View {
                     Text(candidate.notes.isEmpty ? "No notes added." : candidate.notes)
                         .font(.body)
                         .foregroundStyle(candidate.notes.isEmpty ? .secondary : .primary)
+                }
+                Section("Review checklist · \\(candidate.reviewChecklist.completedCount)/\\(candidate.reviewChecklist.totalCount)") {
+                    ForEach(EvidenceReviewCriterion.allCases) { criterion in
+                        Button {
+                            let updatedChecklist = candidate.reviewChecklist.toggling(criterion)
+                            store.updateReviewChecklist(id: candidate.id, checklist: updatedChecklist)
+                            if let updated = store.candidate(id: candidate.id) {
+                                candidate = updated
+                            }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: candidate.reviewChecklist.isComplete(criterion) ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(candidate.reviewChecklist.isComplete(criterion) ? .green : .secondary)
+                                Text(criterion.title)
+                                    .foregroundStyle(.primary)
+                                Spacer()
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(store.storageWarning != nil)
+                    }
+                    ProgressView(value: Double(candidate.reviewChecklist.completedCount), total: Double(candidate.reviewChecklist.totalCount))
+                    Text("This checklist records maintainer-reported review work only. Even a complete checklist does not independently verify the source or enable jailbreak compatibility.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 Section("Validation") {
                     Label(candidate.validationLabel, systemImage: "clock.badge.questionmark")
