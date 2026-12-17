@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-dev — 2026-12-17
+
+- Added editing for saved research leads with prefilled fields and validation.
+- Preserved record UUID and creation timestamp while refreshing the update timestamp.
+- Added persistence and invalid-source tests for editing.
+- Kept edited entries unverified and isolated from compatibility decisions.
+- Updated app version to 1.0.0 (build 10).
+
+
 ## 0.9.0-dev — 2026-12-17
 
 - Added text search across target metadata, notes, and source URLs.
