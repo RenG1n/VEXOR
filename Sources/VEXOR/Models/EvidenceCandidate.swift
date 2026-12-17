@@ -9,6 +9,7 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
     let sourceURL: URL
     let notes: String
     let category: String
+    let reviewChecklist: EvidenceReviewChecklist
     let addedAt: Date
     let updatedAt: Date
 
@@ -20,6 +21,7 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
         sourceURL: URL,
         notes: String,
         category: String = "General",
+        reviewChecklist: EvidenceReviewChecklist = .empty,
         addedAt: Date = Date(),
         updatedAt: Date? = nil
     ) {
@@ -30,6 +32,7 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
         self.sourceURL = sourceURL
         self.notes = notes
         self.category = category
+        self.reviewChecklist = reviewChecklist
         self.addedAt = addedAt
         self.updatedAt = updatedAt ?? addedAt
     }
@@ -44,7 +47,7 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, machineIdentifier, operatingSystemVersion, osBuildVersion
-        case sourceURL, notes, category, addedAt, updatedAt
+        case sourceURL, notes, category, reviewChecklist, addedAt, updatedAt
     }
 
     init(from decoder: Decoder) throws {
@@ -56,6 +59,7 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
         sourceURL = try container.decode(URL.self, forKey: .sourceURL)
         notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
         category = try container.decodeIfPresent(String.self, forKey: .category) ?? "General"
+        reviewChecklist = try container.decodeIfPresent(EvidenceReviewChecklist.self, forKey: .reviewChecklist) ?? .empty
         addedAt = try container.decode(Date.self, forKey: .addedAt)
         updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? addedAt
     }
