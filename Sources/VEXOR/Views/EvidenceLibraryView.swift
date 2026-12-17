@@ -585,7 +585,7 @@ private struct EvidenceHistoryView: View {
                             .font(.system(size: 36))
                             .foregroundStyle(.secondary)
                         Text("No changes recorded").font(.headline)
-                        Text("Creating, editing, deleting, and importing research leads will appear here.")
+                        Text("Creating, editing, deleting, importing, and review-checklist updates will appear here.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
