@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0-dev — 2026-12-17
+
+- Added a local research-lead library with persistent storage.
+- Added exact hardware, iOS version, OS build, HTTPS source, and optional notes fields.
+- Added basic HTTPS URL validation and candidate deletion.
+- Kept saved research leads separate from the production compatibility evidence catalogue.
+- Added a dedicated Evidence tab and updated app version to 0.6.0 (build 6).
+
 ## 0.5.0-dev — 2026-12-17
 
 - Added an exact-build compatibility assessment service.
