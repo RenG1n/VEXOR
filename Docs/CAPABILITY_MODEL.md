@@ -110,3 +110,15 @@ the device snapshot directly. It excludes device name, serial number, and UDID,
 and carries explicit read-only limitations and privacy declarations. Schema
 and privacy behavior are covered by unit tests. Exporting a report does not
 change device state or prove jailbreak compatibility.
+
+
+## Unified exact-target profile assessment
+
+The Diagnostics screen and Research Roadmap use the same
+`TargetProfileAssessmentService`. A target profile matches only when VEXOR is
+running on a physical device, the hardware identifier and iOS marketing
+version match the configured profile, and a non-empty Darwin OS build string
+was read at runtime. Simulator runs, other hardware, other iOS versions, and
+missing or whitespace-only build strings remain in the evidence-required
+state. This confirms device metadata only; it does not validate an exploit,
+kernel primitive, mitigation bypass, or jailbreak.
