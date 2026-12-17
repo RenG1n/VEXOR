@@ -28,8 +28,14 @@ jobs:
           test -s release-assets/VEXOR-unsigned.ipa
           unzip -t release-assets/VEXOR-unsigned.ipa
           unzip -p release-assets/VEXOR-unsigned.ipa Payload/VEXOR.app/Info.plist > /tmp/VEXOR-Info.plist
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /tmp/VEXOR-Info.plist
-          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /tmp/VEXOR-Info.plist
+          python3 - <<'PY'
+          import plistlib
+          with open('/tmp/VEXOR-Info.plist', 'rb') as source:
+              info = plistlib.load(source)
+          assert info.get('CFBundleIdentifier') == 'dev.vexor.app'
+          assert info.get('CFBundleShortVersionString') == '1.2.0'
+          print('Validated:', info['CFBundleIdentifier'], info['CFBundleShortVersionString'])
+          PY
 
       - name: Publish prerelease
         uses: softprops/action-gh-release@v2
