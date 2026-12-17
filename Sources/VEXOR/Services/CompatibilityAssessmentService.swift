@@ -25,32 +25,33 @@ struct CompatibilityAssessmentService {
         }
 
         let exactMatches = evidenceCatalogue.filter { $0.matches(target) }
-        guard let evidence = exactMatches.first else {
-            let hasSameHardwareAndVersion = evidenceCatalogue.contains {
-                $0.machineIdentifier == target.machineIdentifier
-                    && $0.operatingSystemVersion == target.operatingSystemVersion
-            }
 
-            if hasSameHardwareAndVersion {
-                return .unsupported(
-                    reason: "Evidence exists for this model and iOS version, but not for build \(build)."
-                )
-            }
-
-            return .unavailable(
-                reason: "No exact-target evidence is registered for \(target.exactTargetDescription)."
-            )
+        if let validatedEvidence = exactMatches.first(where: \.independentlyValidated) {
+            return .available(reason: validatedEvidence.validationSummary)
         }
 
-        guard evidence.independentlyValidated else {
+        if let pendingEvidence = exactMatches.first {
             return .requiresValidation(
-                reason: evidence.validationSummary.isEmpty
+                reason: pendingEvidence.validationSummary.isEmpty
                     ? "A matching record exists but has not passed independent validation."
-                    : evidence.validationSummary
+                    : pendingEvidence.validationSummary
             )
         }
 
-        return .available(reason: evidence.validationSummary)
+        let hasSameHardwareAndVersion = evidenceCatalogue.contains {
+            $0.machineIdentifier == target.machineIdentifier
+                && $0.operatingSystemVersion == target.operatingSystemVersion
+        }
+
+        if hasSameHardwareAndVersion {
+            return .unsupported(
+                reason: "Evidence exists for this model and iOS version, but not for build \(build)."
+            )
+        }
+
+        return .unavailable(
+            reason: "No exact-target evidence is registered for \(target.exactTargetDescription)."
+        )
     }
 }
 
