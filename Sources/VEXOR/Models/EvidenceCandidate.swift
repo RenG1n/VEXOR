@@ -64,6 +64,7 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
 enum EvidenceCandidateError: LocalizedError {
     case missingField(String)
     case invalidSource
+    case storageUnavailable
 
     var errorDescription: String? {
         switch self {
@@ -71,6 +72,8 @@ enum EvidenceCandidateError: LocalizedError {
             return "\(field) is required."
         case .invalidSource:
             return "Source must be a valid HTTPS URL with a host."
+        case .storageUnavailable:
+            return "The saved library is damaged. Import a valid backup before editing it."
         }
     }
 }
