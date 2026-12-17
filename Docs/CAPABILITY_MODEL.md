@@ -48,3 +48,13 @@ The production provider starts with an empty evidence catalogue. Test fixtures
 exercise the matching rules but are not shipped as production evidence. Adding
 a record is a maintainer research action and must satisfy the evidence gates in
 [RESEARCH_GATES.md](RESEARCH_GATES.md).
+
+## Local research-lead library
+
+The Evidence screen stores research leads locally using app preferences. Each
+entry requires a hardware identifier, iOS version, OS build, and an HTTPS
+source URL. HTTPS validation checks only the URL format; it does not establish
+source authenticity or prove an exploit claim. Notes are optional. Entries
+remain unverified, can be removed by the user, and are not passed into the
+production compatibility provider. This separation prevents a user-added link
+from changing the app's reported jailbreak capability.
