@@ -28,7 +28,8 @@
 - Built the JSON payload from an allowlist, excluding device name, serial number, and UDID.
 - Added XCTest coverage for schema fields, missing OS-build metadata, and privacy boundaries.
 - Added a native JSON file export action on the Home screen.
-- Updated the iPhone14,7 research assessment with the Terminus announcement and the A14+ SPTM-bypass gap.\n- Updated app version to 1.3.0 (build 13).
+- Updated the iPhone14,7 research assessment with the Terminus announcement and the A14+ SPTM-bypass gap.
+- Updated app version to 1.3.0 (build 13).
 
 
 ## 1.2.0-dev — 2026-12-17
