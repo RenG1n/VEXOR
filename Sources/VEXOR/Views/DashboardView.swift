@@ -78,7 +78,7 @@ struct DashboardView: View {
                     HStack {
                         Text("Research build")
                         Spacer()
-                        Text("v1.0.0-dev").foregroundStyle(.secondary).monospaced()
+                        Text("v1.1.0-dev").foregroundStyle(.secondary).monospaced()
                     }
                     .font(.footnote)
                 }
@@ -177,7 +177,7 @@ struct DashboardView: View {
         NavigationView {
             List {
                 Section("Project") {
-                    LabeledContent("Version", value: "1.0.0-dev")
+                    LabeledContent("Version", value: "1.1.0-dev")
                     LabeledContent("Architecture goal", value: "Rootless")
                     LabeledContent("Activation goal", value: "Semi-untethered")
                 }
