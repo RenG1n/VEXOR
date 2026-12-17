@@ -12,7 +12,7 @@ permissions:
 # Keep only the newest branch validation active; newer pushes cancel stale runs.
 # Per-step timeouts below prevent Simulator or Xcode commands from hanging indefinitely.
 concurrency:
-  group: vexor-ios-${{ github.ref }}
+  group: vexor-ios-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
