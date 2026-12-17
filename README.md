@@ -1,6 +1,6 @@
 # VEXOR
 
-**Experimental iOS research shell — v0.4.0-dev**
+**Experimental iOS research shell — v0.5.0-dev**
 
 VEXOR is a native SwiftUI research and diagnostics app for investigating a
 possible rootless, semi-untethered jailbreak experience. The current build is
@@ -21,7 +21,8 @@ independently validated on the exact hardware and OS build.
 - Native SwiftUI application shell and diagnostic screens
 - Hardware identifier and iOS version detection
 - Best-effort Darwin OS build-string detection
-- Read-only exploit-provider interface
+- Read-only exploit-provider interface backed by strict exact-build evidence matching
+- Compatibility assessment tests for hardware, iOS version, OS build, and independent validation
 - Central capability registry for exploit, privileges, bootstrap, package
   manager, tweak injection, and persistence
 - Refreshable device diagnostics with last-checked timestamp and loading state
