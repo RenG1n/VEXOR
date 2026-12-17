@@ -1,0 +1,43 @@
+name: Publish VEXOR release
+
+on:
+  workflow_run:
+    workflows: ["VEXOR iOS build"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download validated IPA artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vexor-unsigned-ipa
+          path: release-assets
+          github-token: \${{ secrets.GITHUB_TOKEN }}
+          run-id: \${{ github.event.workflow_run.id }}
+
+      - name: Verify IPA archive
+        run: |
+          set -euo pipefail
+          test -s release-assets/VEXOR-unsigned.ipa
+          unzip -t release-assets/VEXOR-unsigned.ipa
+          unzip -p release-assets/VEXOR-unsigned.ipa Payload/VEXOR.app/Info.plist > /tmp/VEXOR-Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /tmp/VEXOR-Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /tmp/VEXOR-Info.plist
+
+      - name: Publish prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.2.0-dev
+          target_commitish: \${{ github.event.workflow_run.head_sha }}
+          name: VEXOR 1.2.0-dev
+          prerelease: true
+          generate_release_notes: true
+          files: release-assets/VEXOR-unsigned.ipa
+          fail_on_unmatched_files: true
