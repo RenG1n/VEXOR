@@ -77,3 +77,9 @@ and the unverified status. These are organizational metadata only. Older local
 records and earlier backup entries decode with the General category and use the
 original added timestamp as their update timestamp. Categories and timestamps
 do not alter compatibility assessment.
+
+## Evidence library search
+
+The Evidence screen supports text search across target metadata, notes, and
+source URLs, plus category filtering. Filtering changes only the local list
+presentation and does not change validation state or compatibility results.
