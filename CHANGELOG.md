@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0-dev — 2026-12-17
+
+- Added research categories and detailed evidence-record sheets.
+- Added added/updated timestamps while preserving compatibility with existing local records.
+- Added a legacy-record decoding test for records without category metadata.
+- Added file-size preflight checks before reading imported backup files.
+- Kept all user-entered records unverified and isolated from exploit compatibility.
+- Updated app version to 0.8.0 (build 8).
+
 ## 0.7.0-dev — 2026-12-17
 
 - Added versioned JSON export and import for the local evidence library.
