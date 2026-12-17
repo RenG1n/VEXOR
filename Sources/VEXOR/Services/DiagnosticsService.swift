@@ -5,7 +5,7 @@ struct DiagnosticsService {
     private let capabilityRegistry: CapabilityRegistry
 
     init(
-        exploitProvider: ExploitProvider = NoExploitProvider(),
+        exploitProvider: ExploitProvider = EvidenceBasedExploitProvider(),
         capabilityRegistry: CapabilityRegistry = CapabilityRegistry()
     ) {
         self.exploitProvider = exploitProvider
