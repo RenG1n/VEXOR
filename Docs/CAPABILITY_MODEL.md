@@ -87,3 +87,7 @@ presentation and does not change validation state or compatibility results.
 ## Editing research leads
 
 Users can edit a saved lead's target metadata, category, source URL, and notes. Updates preserve the record UUID and original creation timestamp while refreshing the update timestamp. The same HTTPS and required-field checks apply. Editing does not validate the source, change the production evidence catalogue, or alter any jailbreak capability state.
+
+## Local change history and storage recovery
+
+The evidence library records local create, update, delete, and backup-import events, retaining at most 200 recent entries. If stored candidate data cannot be decoded, VEXOR preserves the original bytes, surfaces a recovery warning, and blocks ordinary edits and deletions. A valid JSON backup can be imported to restore the library. These mechanisms do not verify research claims or alter exploit compatibility.
