@@ -80,7 +80,8 @@ jobs:
               CODE_SIGNING_ALLOWED=NO \
               test | tee simulator-tests.log
           else
-            echo "ERROR: No available iPhone Simulator runtime; refusing to report an unexecuted test suite as passed." | tee simulator-tests.log\n            exit 1
+            echo "ERROR: No available iPhone Simulator runtime; refusing to report an unexecuted test suite as passed." | tee simulator-tests.log
+            exit 1
           fi
 
       - name: Build unsigned iOS device app
