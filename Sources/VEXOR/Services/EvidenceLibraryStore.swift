@@ -58,6 +58,50 @@ final class EvidenceLibraryStore: ObservableObject {
         persist()
     }
 
+    func exportBackup() throws -> Data {
+        let backup = EvidenceLibraryBackup(candidates: candidates)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        return try encoder.encode(backup)
+    }
+
+    /// Imports a backup by merging unique IDs. Existing records are never
+    /// overwritten, and imported records remain unverified research leads.
+    func importBackup(from data: Data) throws {
+        guard data.count <= 2_000_000 else {
+            throw EvidenceBackupError.fileTooLarge
+        }
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let backup = try decoder.decode(EvidenceLibraryBackup.self, from: data)
+
+        guard backup.schemaVersion == EvidenceLibraryBackup.currentSchemaVersion else {
+            throw EvidenceBackupError.unsupportedVersion
+        }
+        guard backup.candidates.count <= 1_000 else {
+            throw EvidenceBackupError.tooManyEntries
+        }
+
+        for candidate in backup.candidates {
+            let machine = candidate.machineIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+            let version = candidate.operatingSystemVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+            let build = candidate.osBuildVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !machine.isEmpty, !version.isEmpty, !build.isEmpty,
+                  candidate.sourceURL.scheme?.lowercased() == "https",
+                  let host = candidate.sourceURL.host, !host.isEmpty else {
+                throw EvidenceBackupError.invalidEntry
+            }
+        }
+
+        var merged = candidates
+        let existingIDs = Set(merged.map(\.id))
+        merged.append(contentsOf: backup.candidates.filter { !existingIDs.contains($0.id) })
+        candidates = merged.sorted { $0.addedAt > $1.addedAt }
+        persist()
+    }
+
     private func load() {
         guard let data = defaults.data(forKey: storageKey),
               let decoded = try? JSONDecoder().decode([EvidenceCandidate].self, from: data) else {
