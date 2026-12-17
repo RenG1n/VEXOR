@@ -1,8 +1,13 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct EvidenceLibraryView: View {
     @ObservedObject var store: EvidenceLibraryStore
     @State private var showingAddForm = false
+    @State private var showingExporter = false
+    @State private var showingImporter = false
+    @State private var backupDocument: EvidenceBackupDocument?
+    @State private var backupMessage: String?
 
     var body: some View {
         NavigationView {
@@ -38,7 +43,23 @@ struct EvidenceLibraryView: View {
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Evidence library")
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Menu {
+                        Button {
+                            exportBackup()
+                        } label: {
+                            Label("Export JSON backup", systemImage: "square.and.arrow.up")
+                        }
+                        Button {
+                            showingImporter = true
+                        } label: {
+                            Label("Import JSON backup", systemImage: "square.and.arrow.down")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel("Backup options")
+
                     Button {
                         showingAddForm = true
                     } label: {
@@ -50,6 +71,59 @@ struct EvidenceLibraryView: View {
             .sheet(isPresented: $showingAddForm) {
                 AddEvidenceCandidateView(store: store)
             }
+            .fileExporter(
+                isPresented: $showingExporter,
+                document: backupDocument,
+                contentType: .json,
+                defaultFilename: "VEXOR-Evidence-Backup"
+            ) { result in
+                switch result {
+                case .success:
+                    backupMessage = "Evidence backup exported."
+                case let .failure(error):
+                    backupMessage = "Export failed: \\(error.localizedDescription)"
+                }
+            }
+            .fileImporter(
+                isPresented: $showingImporter,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                importBackup(result)
+            }
+            .alert("Evidence backup", isPresented: Binding(
+                get: { backupMessage != nil },
+                set: { if !$0 { backupMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { backupMessage = nil }
+            } message: {
+                Text(backupMessage ?? "")
+            }
+        }
+    }
+
+    private func exportBackup() {
+        do {
+            backupDocument = EvidenceBackupDocument(data: try store.exportBackup())
+            showingExporter = true
+        } catch {
+            backupMessage = "Could not create backup: \\(error.localizedDescription)"
+        }
+    }
+
+    private func importBackup(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            guard let url = urls.first else { return }
+            let didStartAccess = url.startAccessingSecurityScopedResource()
+            defer {
+                if didStartAccess { url.stopAccessingSecurityScopedResource() }
+            }
+            let data = try Data(contentsOf: url)
+            try store.importBackup(from: data)
+            backupMessage = "Backup imported. Existing entries were preserved; duplicate IDs were skipped."
+        } catch {
+            backupMessage = "Import failed: \\(error.localizedDescription)"
         }
     }
 
