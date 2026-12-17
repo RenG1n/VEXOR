@@ -19,8 +19,8 @@ jobs:
         with:
           name: vexor-unsigned-ipa
           path: release-assets
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          run-id: \${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ github.event.workflow_run.id }}
 
       - name: Verify IPA archive
         run: |
@@ -35,7 +35,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.2.0-dev
-          target_commitish: \${{ github.event.workflow_run.head_sha }}
+          target_commitish: ${{ github.event.workflow_run.head_sha }}
           name: VEXOR 1.2.0-dev
           prerelease: true
           generate_release_notes: true
