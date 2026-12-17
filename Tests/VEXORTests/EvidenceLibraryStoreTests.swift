@@ -240,4 +240,35 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         XCTAssertFalse(changed.isComplete)
     }
 
+    func testReviewChecklistRoundTripsThroughJSONBackup() throws {
+        let suiteName = "VEXOR-EvidenceTests-\\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let sourceStore = EvidenceLibraryStore(defaults: defaults, storageKey: "source.records")
+        try sourceStore.addCandidate(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "24B156",
+            source: "https://research.example.org/backup",
+            notes: "Checklist backup test"
+        )
+        let candidate = try XCTUnwrap(sourceStore.candidates.first)
+        let checklist = EvidenceReviewChecklist(
+            exactTargetConfirmed: true,
+            reproducibleProcedure: true,
+            independentReview: false,
+            recoveryProcedure: true,
+            platformMitigations: false,
+            provenanceAndLicense: true
+        )
+        sourceStore.updateReviewChecklist(id: candidate.id, checklist: checklist)
+        let backup = try sourceStore.exportBackup()
+
+        let restoredStore = EvidenceLibraryStore(defaults: defaults, storageKey: "restored.records")
+        try restoredStore.importBackup(from: backup)
+
+        XCTAssertEqual(restoredStore.candidate(id: candidate.id)?.reviewChecklist, checklist)
+        XCTAssertEqual(restoredStore.candidate(id: candidate.id)?.validationLabel, "Requires independent validation")
+    }
+
 }
