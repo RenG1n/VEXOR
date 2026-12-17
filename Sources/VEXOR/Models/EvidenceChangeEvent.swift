@@ -1,6 +1,6 @@
 import Foundation
 
-enum EvidenceChangeAction: String, Codable {
+enum EvidenceChangeAction: String, Codable, Equatable {
     case created
     case updated
     case deleted
