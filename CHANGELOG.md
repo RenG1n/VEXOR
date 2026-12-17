@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Updated the iPhone14,7 / iOS 27.2.1 compatibility assessment from the December 16, 2026 public research snapshot.
+- Documented the Terminus announcement as an unverified research claim rather than a released jailbreak or a complete exploit chain.
+
+## 0.4.0-dev — 2026-12-17
+
+- Added automatic diagnostics refresh when the app appears.
+- Added a refresh action to the Diagnostics tab and a visible last-checked time.
+- Added a loading state while diagnostic results are unavailable.
+- Updated CI to serialize validation runs and fail if no iPhone Simulator is available for XCTest execution.
+- Updated the project version to 0.4.0 (build 4).
+
+
 - Updated the iPhone14,7 / iOS 27.2.1 compatibility assessment from the
   December 16, 2026 public research snapshot.
 - Documented the Terminus announcement as an unverified research claim rather
