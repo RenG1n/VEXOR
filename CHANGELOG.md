@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0-dev — 2026-12-17
+
+- Added a six-point per-lead review checklist for exact target, reproducibility, independent review, recovery, platform mitigations, and provenance/license.
+- Added persistent checklist progress to local research records with backward-compatible decoding for existing records and backups.
+- Added review checklist controls and progress indicators to research lead details and list rows.
+- Added checklist updates to the local audit history.
+- Preserved checklist progress when editing a research lead.
+- Added tests proving checklist persistence, legacy defaults, immutable toggling, and that completion never changes the unverified state.
+- Updated app version to 1.5.0 (build 15).
+
 ## 1.4.0-dev — 2026-12-17
 
 - Added a shared exact-target assessment service for physical-device, hardware, iOS-version, and runtime OS-build checks.
