@@ -96,8 +96,10 @@ final class EvidenceLibraryStore: ObservableObject {
         }
 
         var merged = candidates
-        let existingIDs = Set(merged.map(\.id))
-        merged.append(contentsOf: backup.candidates.filter { !existingIDs.contains($0.id) })
+        var seenIDs = Set(merged.map(\.id))
+        for candidate in backup.candidates where seenIDs.insert(candidate.id).inserted {
+            merged.append(candidate)
+        }
         candidates = merged.sorted { $0.addedAt > $1.addedAt }
         persist()
     }
