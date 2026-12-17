@@ -39,6 +39,24 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         XCTAssertTrue(store.candidates.isEmpty)
     }
 
+    func testLegacyStoredCandidateDecodesWithDefaultCategory() throws {
+        let json = """
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "machineIdentifier": "iPhone14,7",
+          "operatingSystemVersion": "27.2.1",
+          "osBuildVersion": "22D_TEST",
+          "sourceURL": "https://research.example.org/legacy",
+          "notes": "",
+          "addedAt": 820454400
+        }
+        """.data(using: .utf8)!
+
+        let candidate = try JSONDecoder().decode(EvidenceCandidate.self, from: json)
+        XCTAssertEqual(candidate.category, "General")
+        XCTAssertEqual(candidate.updatedAt, candidate.addedAt)
+    }
+
     func testCandidateCanBeRemoved() throws {
         let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
