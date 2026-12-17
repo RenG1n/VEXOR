@@ -102,11 +102,37 @@ final class EvidenceLibraryStore: ObservableObject {
             sourceURL: url,
             notes: noteText,
             category: categoryText.isEmpty ? "General" : categoryText,
+            reviewChecklist: old.reviewChecklist,
             addedAt: old.addedAt,
             updatedAt: Date()
         )
         record(action: .updated, candidate: candidates[index], detail: "Updated research lead")
         refreshIntegrity()
+        persist()
+    }
+
+    /// Saves self-reported review progress without changing compatibility evidence.
+    func updateReviewChecklist(id: UUID, checklist: EvidenceReviewChecklist) {
+        guard storageWarning == nil else { return }
+        guard let index = candidates.firstIndex(where: { $0.id == id }) else { return }
+        let old = candidates[index]
+        candidates[index] = EvidenceCandidate(
+            id: old.id,
+            machineIdentifier: old.machineIdentifier,
+            operatingSystemVersion: old.operatingSystemVersion,
+            osBuildVersion: old.osBuildVersion,
+            sourceURL: old.sourceURL,
+            notes: old.notes,
+            category: old.category,
+            reviewChecklist: checklist,
+            addedAt: old.addedAt,
+            updatedAt: Date()
+        )
+        record(
+            action: .reviewChecklistUpdated,
+            candidate: candidates[index],
+            detail: "Updated self-reported review checklist (\\(checklist.completedCount)/\\(checklist.totalCount))"
+        )
         persist()
     }
 
