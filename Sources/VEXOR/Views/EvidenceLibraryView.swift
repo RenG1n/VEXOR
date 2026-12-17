@@ -1,0 +1,184 @@
+import SwiftUI
+
+struct EvidenceLibraryView: View {
+    @ObservedObject var store: EvidenceLibraryStore
+    @State private var showingAddForm = false
+
+    var body: some View {
+        NavigationView {
+            Group {
+                if store.candidates.isEmpty {
+                    emptyState
+                } else {
+                    List {
+                        Section {
+                            Text("Saved entries are research leads only. Adding a source does not verify its claims or enable any jailbreak capability.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .listRowBackground(Color.white.opacity(0.04))
+                        }
+
+                        Section("Saved research leads · \(store.candidates.count)") {
+                            ForEach(store.candidates) { candidate in
+                                candidateRow(candidate)
+                                    .listRowBackground(Color.white.opacity(0.04))
+                                    .swipeActions {
+                                        Button(role: .destructive) {
+                                            store.removeCandidate(id: candidate.id)
+                                        } label: {
+                                            Label("Delete", systemImage: "trash")
+                                        }
+                                    }
+                            }
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                }
+            }
+            .background(Color(red: 0.035, green: 0.035, blue: 0.055))
+            .navigationTitle("Evidence library")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showingAddForm = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Add research lead")
+                }
+            }
+            .sheet(isPresented: $showingAddForm) {
+                AddEvidenceCandidateView(store: store)
+            }
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "doc.text.magnifyingglass")
+                .font(.system(size: 42))
+                .foregroundStyle(.secondary)
+            Text("No research leads yet")
+                .font(.title3.weight(.semibold))
+            Text("Save a source with its exact device model, iOS version, and OS build. Every entry remains unverified until independent review.")
+                .multilineTextAlignment(.center)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 30)
+            Button {
+                showingAddForm = true
+            } label: {
+                Label("Add research lead", systemImage: "plus")
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.purple)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func candidateRow(_ candidate: EvidenceCandidate) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(candidate.targetDescription)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Link(destination: candidate.sourceURL) {
+                Label(candidate.sourceURL.host ?? "Open source", systemImage: "link")
+                    .font(.footnote)
+            }
+            if !candidate.notes.isEmpty {
+                Text(candidate.notes)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            Label(candidate.validationLabel, systemImage: "clock.badge.questionmark")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.orange)
+            Text("Added \(candidate.addedAt.formatted(date: .abbreviated, time: .shortened))")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .padding(.vertical, 7)
+    }
+}
+
+private struct AddEvidenceCandidateView: View {
+    @ObservedObject var store: EvidenceLibraryStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var machine = ""
+    @State private var version = ""
+    @State private var build = ""
+    @State private var source = ""
+    @State private var notes = ""
+    @State private var errorMessage: String?
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section("Exact target") {
+                    TextField("Hardware identifier (e.g. iPhone14,7)", text: $machine)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("iOS version", text: $version)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("Darwin OS build", text: $build)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                }
+
+                Section("Source") {
+                    TextField("HTTPS source URL", text: $source)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    TextField("Research notes (optional)", text: $notes, axis: .vertical)
+                        .lineLimit(3...6)
+                }
+
+                Section {
+                    Label("This entry is saved as unverified. It cannot enable exploit compatibility.", systemImage: "lock.shield")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("New research lead")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(machine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || build.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .alert("Could not save entry", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "Unknown error.")
+            }
+        }
+    }
+
+    private func save() {
+        do {
+            try store.addCandidate(
+                machineIdentifier: machine,
+                operatingSystemVersion: version,
+                osBuildVersion: build,
+                source: source,
+                notes: notes
+            )
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
