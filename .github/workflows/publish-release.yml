@@ -33,16 +33,16 @@ jobs:
           with open('/tmp/VEXOR-Info.plist', 'rb') as source:
               info = plistlib.load(source)
           assert info.get('CFBundleIdentifier') == 'dev.vexor.app'
-          assert info.get('CFBundleShortVersionString') == '1.4.0'
+          assert info.get('CFBundleShortVersionString') == '1.5.0'
           print('Validated:', info['CFBundleIdentifier'], info['CFBundleShortVersionString'])
           PY
 
       - name: Publish prerelease
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.0-dev
+          tag_name: v1.5.0-dev
           target_commitish: ${{ github.event.workflow_run.head_sha }}
-          name: VEXOR 1.4.0-dev
+          name: VEXOR 1.5.0-dev
           prerelease: true
           generate_release_notes: true
           body: |
