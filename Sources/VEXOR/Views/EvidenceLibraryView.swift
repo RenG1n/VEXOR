@@ -31,7 +31,26 @@ struct EvidenceLibraryView: View {
         NavigationView {
             Group {
                 if store.candidates.isEmpty {
-                    emptyState
+                    if let warning = store.storageWarning {
+                        VStack(spacing: 12) {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.system(size: 36))
+                                .foregroundStyle(.orange)
+                            Text("Library data needs recovery")
+                                .font(.headline)
+                            Text(warning)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                            Text("Import a valid JSON backup to restore the library.")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        emptyState
+                    }
                 } else {
                     List {
                         if let warning = store.storageWarning {
