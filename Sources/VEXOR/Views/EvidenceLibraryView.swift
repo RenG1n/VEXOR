@@ -290,7 +290,7 @@ struct EvidenceLibraryView: View {
             Label(candidate.validationLabel, systemImage: "clock.badge.questionmark")
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.orange)
-            Text("Review checklist: \\(candidate.reviewChecklist.completedCount)/\\(candidate.reviewChecklist.totalCount)")
+            Text("Review checklist: \(candidate.reviewChecklist.completedCount)/\(candidate.reviewChecklist.totalCount)")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             Text("Added \(candidate.addedAt.formatted(date: .abbreviated, time: .shortened))")
@@ -425,7 +425,7 @@ private struct EvidenceCandidateDetailView: View {
                         .font(.body)
                         .foregroundStyle(candidate.notes.isEmpty ? .secondary : .primary)
                 }
-                Section("Review checklist · \\(candidate.reviewChecklist.completedCount)/\\(candidate.reviewChecklist.totalCount)") {
+                Section("Review checklist · \(candidate.reviewChecklist.completedCount)/\(candidate.reviewChecklist.totalCount)") {
                     ForEach(EvidenceReviewCriterion.allCases) { criterion in
                         Button {
                             let updatedChecklist = candidate.reviewChecklist.toggling(criterion)
