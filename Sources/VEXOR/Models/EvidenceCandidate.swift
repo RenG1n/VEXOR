@@ -8,7 +8,9 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
     let osBuildVersion: String
     let sourceURL: URL
     let notes: String
+    let category: String
     let addedAt: Date
+    let updatedAt: Date
 
     init(
         id: UUID = UUID(),
@@ -17,7 +19,9 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
         osBuildVersion: String,
         sourceURL: URL,
         notes: String,
-        addedAt: Date = Date()
+        category: String = "General",
+        addedAt: Date = Date(),
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.machineIdentifier = machineIdentifier
@@ -25,7 +29,9 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
         self.osBuildVersion = osBuildVersion
         self.sourceURL = sourceURL
         self.notes = notes
+        self.category = category
         self.addedAt = addedAt
+        self.updatedAt = updatedAt ?? addedAt
     }
 
     var targetDescription: String {
@@ -34,6 +40,24 @@ struct EvidenceCandidate: Codable, Equatable, Identifiable {
 
     var validationLabel: String {
         "Requires independent validation"
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, machineIdentifier, operatingSystemVersion, osBuildVersion
+        case sourceURL, notes, category, addedAt, updatedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        machineIdentifier = try container.decode(String.self, forKey: .machineIdentifier)
+        operatingSystemVersion = try container.decode(String.self, forKey: .operatingSystemVersion)
+        osBuildVersion = try container.decode(String.self, forKey: .osBuildVersion)
+        sourceURL = try container.decode(URL.self, forKey: .sourceURL)
+        notes = try container.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        category = try container.decodeIfPresent(String.self, forKey: .category) ?? "General"
+        addedAt = try container.decode(Date.self, forKey: .addedAt)
+        updatedAt = try container.decodeIfPresent(Date.self, forKey: .updatedAt) ?? addedAt
     }
 }
 
