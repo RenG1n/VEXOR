@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0-dev — 2026-12-17
+
+- Added a versioned, machine-readable JSON diagnostic report (schema version 1).
+- Included exact target metadata, optional OS build, execution environment, and stable diagnostic states.
+- Added explicit read-only limitations and privacy declarations to the JSON payload.
+- Built the JSON payload from an allowlist, excluding device name, serial number, and UDID.
+- Added XCTest coverage for schema fields, missing OS-build metadata, and privacy boundaries.
+- Added a native JSON file export action on the Home screen.
+- Updated app version to 1.3.0 (build 13).
+
+
 ## 1.2.0-dev — 2026-12-17
 
 - Added a local integrity audit for duplicate IDs, incomplete target metadata, invalid HTTPS sources, empty categories, and repeated exact targets.
