@@ -9,9 +9,10 @@ on:
 permissions:
   contents: read
 
-# Serialize branch builds so validation runs are not cancelled by newer pushes.
+# Give each validation run its own concurrency group. A stalled Simulator run
+# must not block validation of a newer commit on the same branch.
 concurrency:
-  group: vexor-ios-${{ github.ref }}
+  group: vexor-ios-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
