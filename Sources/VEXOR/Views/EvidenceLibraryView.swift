@@ -128,6 +128,10 @@ struct EvidenceLibraryView: View {
             defer {
                 if didStartAccess { url.stopAccessingSecurityScopedResource() }
             }
+            let values = try url.resourceValues(forKeys: [.fileSizeKey])
+            guard let fileSize = values.fileSize, fileSize <= 2_000_000 else {
+                throw EvidenceBackupError.fileTooLarge
+            }
             let data = try Data(contentsOf: url)
             try store.importBackup(from: data)
             backupMessage = "Backup imported. Existing entries were preserved; duplicate IDs were skipped."
@@ -221,7 +225,7 @@ private struct AddEvidenceCandidateView: View {
 
                 Section("Classification") {
                     Picker("Category", selection: $category) {
-                        ForEach(categories, id: \\.self) { item in
+                        ForEach(categories, id: \.self) { item in
                             Text(item).tag(item)
                         }
                     }
@@ -287,7 +291,7 @@ private struct AddEvidenceCandidateView: View {
 
 private struct EvidenceCandidateDetailView: View {
     let candidate: EvidenceCandidate
-    @Environment(\\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationView {
