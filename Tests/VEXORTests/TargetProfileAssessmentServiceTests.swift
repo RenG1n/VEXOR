@@ -53,7 +53,8 @@ final class TargetProfileAssessmentServiceTests: XCTestCase {
     }
 
     func testMissingOrWhitespaceBuildRequiresEvidence() {
-        for build in [nil, "", "   \n"] {
+        let builds: [String?] = [nil, "", "   \n"]
+        for build in builds {
             let result = service.assess(snapshot(
                 machine: VEXORTargetProfile.machineIdentifier,
                 version: VEXORTargetProfile.operatingSystemVersion,
