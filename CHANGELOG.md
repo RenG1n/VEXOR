@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0-dev — 2026-12-17
+
+- Added a persistent local audit history for create, edit, delete, and backup import events.
+- Limited history storage to the latest 200 events.
+- Added damaged-library detection and a visible recovery warning.
+- Preserved undecodable stored bytes and blocked edits/deletions until a valid backup is imported.
+- Added tests for history persistence and corrupted-data protection.
+- Updated app version to 1.1.0 (build 11).
+
+
 ## 1.0.0-dev — 2026-12-17
 
 - Added editing for saved research leads with prefilled fields and validation.
