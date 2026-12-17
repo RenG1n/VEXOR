@@ -9,6 +9,22 @@ struct EvidenceLibraryView: View {
     @State private var backupDocument: EvidenceBackupDocument?
     @State private var backupMessage: String?
     @State private var selectedCandidate: EvidenceCandidate?
+    @State private var searchText = ""
+    @State private var selectedCategory = "All"
+
+    private let filterCategories = ["All", "General", "Exploit research", "Kernel", "Bootchain", "Code signing", "Bootstrap", "Package manager", "Compatibility"]
+
+    private var filteredCandidates: [EvidenceCandidate] {
+        store.candidates.filter { candidate in
+            let matchesCategory = selectedCategory == "All" || candidate.category == selectedCategory
+            let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+            let matchesSearch = query.isEmpty
+                || candidate.targetDescription.localizedCaseInsensitiveContains(query)
+                || candidate.notes.localizedCaseInsensitiveContains(query)
+                || candidate.sourceURL.absoluteString.localizedCaseInsensitiveContains(query)
+            return matchesCategory && matchesSearch
+        }
+    }
 
     var body: some View {
         NavigationView {
@@ -26,13 +42,8 @@ struct EvidenceLibraryView: View {
 
                         Section("Saved research leads · \(store.candidates.count)") {
                             ForEach(store.candidates) { candidate in
-                                Button {
-                                    selectedCandidate = candidate
-                                } label: {
-                                    candidateRow(candidate)
-                                }
-                                .buttonStyle(.plain)
-                                .listRowBackground(Color.white.opacity(0.04))
+                                candidateRowButton(candidate)
+                                    .listRowBackground(Color.white.opacity(0.04))
                                     .swipeActions {
                                         Button(role: .destructive) {
                                             store.removeCandidate(id: candidate.id)
@@ -48,6 +59,7 @@ struct EvidenceLibraryView: View {
             }
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Evidence library")
+            .searchable(text: $searchText, prompt: "Search target, notes, or source")
             .toolbar {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Menu {
@@ -161,6 +173,15 @@ struct EvidenceLibraryView: View {
             .tint(.purple)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func candidateRowButton(_ candidate: EvidenceCandidate) -> some View {
+        Button {
+            selectedCandidate = candidate
+        } label: {
+            candidateRow(candidate)
+        }
+        .buttonStyle(.plain)
     }
 
     private func candidateRow(_ candidate: EvidenceCandidate) -> some View {
