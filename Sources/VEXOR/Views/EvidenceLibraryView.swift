@@ -98,7 +98,7 @@ struct EvidenceLibraryView: View {
                 AddEvidenceCandidateView(store: store)
             }
             .sheet(item: $selectedCandidate) { candidate in
-                EvidenceCandidateDetailView(candidate: candidate)
+                EvidenceCandidateDetailView(candidate: candidate, store: store)
             }
             .fileExporter(
                 isPresented: $showingExporter,
@@ -319,8 +319,15 @@ private struct AddEvidenceCandidateView: View {
 
 
 private struct EvidenceCandidateDetailView: View {
-    let candidate: EvidenceCandidate
+    @ObservedObject var store: EvidenceLibraryStore
+    @State private var candidate: EvidenceCandidate
+    @State private var showingEditor = false
     @Environment(\.dismiss) private var dismiss
+
+    init(candidate: EvidenceCandidate, store: EvidenceLibraryStore) {
+        self.store = store
+        _candidate = State(initialValue: candidate)
+    }
 
     var body: some View {
         NavigationView {
@@ -353,10 +360,108 @@ private struct EvidenceCandidateDetailView: View {
             .navigationTitle("Research details")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
+                ToolbarItem(placement: .cancellationAction) {
                     Button("Done") { dismiss() }
                 }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Edit") { showingEditor = true }
+                }
             }
+            .sheet(isPresented: $showingEditor) {
+                EditEvidenceCandidateView(store: store, candidate: candidate) { updated in
+                    candidate = updated
+                }
+            }
+        }
+    }
+}
+
+private struct EditEvidenceCandidateView: View {
+    @ObservedObject var store: EvidenceLibraryStore
+    let candidate: EvidenceCandidate
+    let onSaved: (EvidenceCandidate) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var machine: String
+    @State private var version: String
+    @State private var build: String
+    @State private var source: String
+    @State private var notes: String
+    @State private var category: String
+    @State private var errorMessage: String?
+
+    private let categories = ["General", "Exploit research", "Kernel", "Bootchain", "Code signing", "Bootstrap", "Package manager", "Compatibility"]
+
+    init(store: EvidenceLibraryStore, candidate: EvidenceCandidate, onSaved: @escaping (EvidenceCandidate) -> Void) {
+        self.store = store
+        self.candidate = candidate
+        self.onSaved = onSaved
+        _machine = State(initialValue: candidate.machineIdentifier)
+        _version = State(initialValue: candidate.operatingSystemVersion)
+        _build = State(initialValue: candidate.osBuildVersion)
+        _source = State(initialValue: candidate.sourceURL.absoluteString)
+        _notes = State(initialValue: candidate.notes)
+        _category = State(initialValue: candidate.category)
+    }
+
+    var body: some View {
+        NavigationView {
+            Form {
+                Section("Exact target") {
+                    TextField("Hardware identifier", text: $machine).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    TextField("iOS version", text: $version).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    TextField("Darwin OS build", text: $build).textInputAutocapitalization(.never).autocorrectionDisabled()
+                }
+                Section("Classification") {
+                    Picker("Category", selection: $category) {
+                        ForEach(categories, id: \.self) { item in Text(item).tag(item) }
+                    }
+                }
+                Section("Source") {
+                    TextField("HTTPS source URL", text: $source)
+                        .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                    TextField("Research notes (optional)", text: $notes, axis: .vertical).lineLimit(3...6)
+                }
+                Section {
+                    Label("Edits do not verify this lead or enable exploit compatibility.", systemImage: "lock.shield")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Edit research lead")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(machine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || build.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                  || source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .alert("Could not update entry", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { errorMessage = nil }
+            } message: { Text(errorMessage ?? "Unknown error.") }
+        }
+    }
+
+    private func save() {
+        do {
+            try store.updateCandidate(
+                id: candidate.id,
+                machineIdentifier: machine,
+                operatingSystemVersion: version,
+                osBuildVersion: build,
+                source: source,
+                notes: notes,
+                category: category
+            )
+            if let updated = store.candidate(id: candidate.id) { onSaved(updated) }
+            dismiss()
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 }
