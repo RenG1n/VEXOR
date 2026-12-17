@@ -32,6 +32,7 @@ final class EvidenceLibraryStore: ObservableObject {
         notes: String,
         category: String = "General"
     ) throws {
+        guard storageWarning == nil else { throw EvidenceCandidateError.storageUnavailable }
         let machine = machineIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
         let version = operatingSystemVersion.trimmingCharacters(in: .whitespacesAndNewlines)
         let build = osBuildVersion.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -72,6 +73,7 @@ final class EvidenceLibraryStore: ObservableObject {
         notes: String,
         category: String
     ) throws {
+        guard storageWarning == nil else { throw EvidenceCandidateError.storageUnavailable }
         guard let index = candidates.firstIndex(where: { $0.id == id }) else { return }
         let machine = machineIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
         let version = operatingSystemVersion.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -110,6 +112,7 @@ final class EvidenceLibraryStore: ObservableObject {
     }
 
     func removeCandidate(id: UUID) {
+        guard storageWarning == nil else { return }
         guard let removed = candidates.first(where: { $0.id == id }) else { return }
         candidates.removeAll { $0.id == id }
         record(action: .deleted, candidate: removed, detail: "Deleted research lead")
