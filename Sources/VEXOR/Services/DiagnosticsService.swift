@@ -57,7 +57,16 @@ struct DiagnosticsService {
             )
         }
 
+        let targetAssessment = TargetProfileAssessmentService().assess(snapshot)
+        let targetProfileItem = DiagnosticItem(
+            id: "target-profile",
+            title: "Exact target profile",
+            detail: targetAssessment.detail,
+            state: targetAssessment.isMatched ? .passed : .informational
+        )
+
         return [
+            targetProfileItem,
             DiagnosticItem(
                 id: "runtime",
                 title: "Runtime identification",
