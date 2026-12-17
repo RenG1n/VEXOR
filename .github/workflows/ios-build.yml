@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 
-# Keep only the newest commit's CI run queued for this branch.
+# Serialize branch builds so validation runs are not cancelled by newer pushes.
 concurrency:
   group: vexor-ios-${{ github.ref }}
   cancel-in-progress: false
@@ -48,7 +48,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build-for-testing | tee simulator-build.log
 
-      - name: Run unit tests when a simulator is available
+      - name: Run unit tests on an available simulator
         run: |
           set -euo pipefail
           DEVICE_ID="$(python3 - <<'PY'
