@@ -6,16 +6,21 @@ import Combine
 @MainActor
 final class EvidenceLibraryStore: ObservableObject {
     @Published private(set) var candidates: [EvidenceCandidate] = []
+    @Published private(set) var history: [EvidenceChangeEvent] = []
+    @Published private(set) var storageWarning: String?
 
     private let defaults: UserDefaults
     private let storageKey: String
+    private let historyKey: String
 
     init(
         defaults: UserDefaults = .standard,
-        storageKey: String = "vexor.evidence-candidates.v1"
+        storageKey: String = "vexor.evidence-candidates.v1",
+        historyKey: String? = nil
     ) {
         self.defaults = defaults
         self.storageKey = storageKey
+        self.historyKey = historyKey ?? storageKey + ".history"
         load()
     }
 
@@ -52,6 +57,7 @@ final class EvidenceLibraryStore: ObservableObject {
             category: category
         )
         candidates.insert(candidate, at: 0)
+        record(action: .created, candidate: candidate, detail: "Created research lead")
         persist()
     }
 
@@ -95,6 +101,7 @@ final class EvidenceLibraryStore: ObservableObject {
             addedAt: old.addedAt,
             updatedAt: Date()
         )
+        record(action: .updated, candidate: candidates[index], detail: "Updated research lead")
         persist()
     }
 
@@ -103,7 +110,9 @@ final class EvidenceLibraryStore: ObservableObject {
     }
 
     func removeCandidate(id: UUID) {
+        guard let removed = candidates.first(where: { $0.id == id }) else { return }
         candidates.removeAll { $0.id == id }
+        record(action: .deleted, candidate: removed, detail: "Deleted research lead")
         persist()
     }
 
@@ -149,21 +158,52 @@ final class EvidenceLibraryStore: ObservableObject {
         for candidate in backup.candidates where seenIDs.insert(candidate.id).inserted {
             merged.append(candidate)
         }
+        let importedCount = merged.count - candidates.count
         candidates = merged.sorted { $0.addedAt > $1.addedAt }
+        if importedCount > 0 {
+            history.insert(EvidenceChangeEvent(action: .imported, target: "\(importedCount) entries", detail: "Imported JSON backup"), at: 0)
+            history = Array(history.prefix(200))
+            persistHistory()
+        }
         persist()
     }
 
+    private func record(action: EvidenceChangeAction, candidate: EvidenceCandidate, detail: String) {
+        history.insert(
+            EvidenceChangeEvent(action: action, target: candidate.targetDescription, detail: detail),
+            at: 0
+        )
+        history = Array(history.prefix(200))
+        persistHistory()
+    }
+
     private func load() {
-        guard let data = defaults.data(forKey: storageKey),
-              let decoded = try? JSONDecoder().decode([EvidenceCandidate].self, from: data) else {
-            candidates = []
-            return
+        if let data = defaults.data(forKey: storageKey) {
+            do {
+                candidates = try JSONDecoder().decode([EvidenceCandidate].self, from: data)
+            } catch {
+                candidates = []
+                storageWarning = "The saved library could not be decoded. Original data was preserved; inspect or export it before making changes."
+            }
         }
-        candidates = decoded
+        if let data = defaults.data(forKey: historyKey),
+           let decoded = try? JSONDecoder().decode([EvidenceChangeEvent].self, from: data) {
+            history = decoded
+        }
     }
 
     private func persist() {
-        guard let data = try? JSONEncoder().encode(candidates) else { return }
-        defaults.set(data, forKey: storageKey)
+        do {
+            let data = try JSONEncoder().encode(candidates)
+            defaults.set(data, forKey: storageKey)
+            storageWarning = nil
+        } catch {
+            storageWarning = "The library could not be saved: \(error.localizedDescription)"
+        }
+    }
+
+    private func persistHistory() {
+        guard let data = try? JSONEncoder().encode(history) else { return }
+        defaults.set(data, forKey: historyKey)
     }
 }
