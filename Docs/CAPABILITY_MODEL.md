@@ -83,3 +83,7 @@ do not alter compatibility assessment.
 The Evidence screen supports text search across target metadata, notes, and
 source URLs, plus category filtering. Filtering changes only the local list
 presentation and does not change validation state or compatibility results.
+
+## Editing research leads
+
+Users can edit a saved lead's target metadata, category, source URL, and notes. Updates preserve the record UUID and original creation timestamp while refreshing the update timestamp. The same HTTPS and required-field checks apply. Editing does not validate the source, change the production evidence catalogue, or alter any jailbreak capability state.
