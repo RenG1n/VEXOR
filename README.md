@@ -46,9 +46,9 @@ simulating success.
 
 GitHub Actions compiles the app and unit-test bundle for the generic iOS
 Simulator destination, then builds the app for generic iOS device and packages
-an **unsigned device IPA**. The simulator build is compile-only: the workflow
-does not claim to execute XCTest cases unless it finds an available iPhone
-simulator runtime on the hosted runner.
+an **unsigned device IPA**. The workflow requires an available iPhone
+Simulator runtime and executes the XCTest suite. If no runtime is available,
+CI fails rather than treating an unexecuted test bundle as a passing test run.
 
 The unsigned IPA is a packaging artifact, not a ready-to-install signed app.
 It must be signed with a valid Apple development certificate and provisioning
