@@ -8,6 +8,7 @@ struct EvidenceLibraryView: View {
     @State private var showingImporter = false
     @State private var backupDocument: EvidenceBackupDocument?
     @State private var backupMessage: String?
+    @State private var selectedCandidate: EvidenceCandidate?
 
     var body: some View {
         NavigationView {
@@ -25,8 +26,13 @@ struct EvidenceLibraryView: View {
 
                         Section("Saved research leads · \(store.candidates.count)") {
                             ForEach(store.candidates) { candidate in
-                                candidateRow(candidate)
-                                    .listRowBackground(Color.white.opacity(0.04))
+                                Button {
+                                    selectedCandidate = candidate
+                                } label: {
+                                    candidateRow(candidate)
+                                }
+                                .buttonStyle(.plain)
+                                .listRowBackground(Color.white.opacity(0.04))
                                     .swipeActions {
                                         Button(role: .destructive) {
                                             store.removeCandidate(id: candidate.id)
@@ -70,6 +76,9 @@ struct EvidenceLibraryView: View {
             }
             .sheet(isPresented: $showingAddForm) {
                 AddEvidenceCandidateView(store: store)
+            }
+            .sheet(item: $selectedCandidate) { candidate in
+                EvidenceCandidateDetailView(candidate: candidate)
             }
             .fileExporter(
                 isPresented: $showingExporter,
@@ -152,8 +161,14 @@ struct EvidenceLibraryView: View {
 
     private func candidateRow(_ candidate: EvidenceCandidate) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(candidate.targetDescription)
-                .font(.subheadline.weight(.semibold))
+            HStack(alignment: .firstTextBaseline) {
+                Text(candidate.targetDescription)
+                    .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                Text(candidate.category.uppercased())
+                    .font(.system(size: 9, weight: .bold, design: .rounded))
+                    .foregroundStyle(.purple)
+            }
                 .fixedSize(horizontal: false, vertical: true)
             Link(destination: candidate.sourceURL) {
                 Label(candidate.sourceURL.host ?? "Open source", systemImage: "link")
@@ -184,7 +199,10 @@ private struct AddEvidenceCandidateView: View {
     @State private var build = ""
     @State private var source = ""
     @State private var notes = ""
+    @State private var category = "General"
     @State private var errorMessage: String?
+
+    private let categories = ["General", "Exploit research", "Kernel", "Bootchain", "Code signing", "Bootstrap", "Package manager", "Compatibility"]
 
     var body: some View {
         NavigationView {
@@ -199,6 +217,14 @@ private struct AddEvidenceCandidateView: View {
                     TextField("Darwin OS build", text: $build)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                }
+
+                Section("Classification") {
+                    Picker("Category", selection: $category) {
+                        ForEach(categories, id: \\.self) { item in
+                            Text(item).tag(item)
+                        }
+                    }
                 }
 
                 Section("Source") {
@@ -248,11 +274,56 @@ private struct AddEvidenceCandidateView: View {
                 operatingSystemVersion: version,
                 osBuildVersion: build,
                 source: source,
-                notes: notes
+                notes: notes,
+                category: category
             )
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+}
+
+
+private struct EvidenceCandidateDetailView: View {
+    let candidate: EvidenceCandidate
+    @Environment(\\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationView {
+            List {
+                Section("Research target") {
+                    LabeledContent("Hardware", value: candidate.machineIdentifier)
+                    LabeledContent("iOS version", value: candidate.operatingSystemVersion)
+                    LabeledContent("OS build", value: candidate.osBuildVersion)
+                    LabeledContent("Category", value: candidate.category)
+                }
+                Section("Source") {
+                    Link(destination: candidate.sourceURL) {
+                        Label(candidate.sourceURL.absoluteString, systemImage: "link")
+                    }
+                    .font(.footnote)
+                    Text(candidate.notes.isEmpty ? "No notes added." : candidate.notes)
+                        .font(.body)
+                        .foregroundStyle(candidate.notes.isEmpty ? .secondary : .primary)
+                }
+                Section("Validation") {
+                    Label(candidate.validationLabel, systemImage: "clock.badge.questionmark")
+                        .foregroundStyle(.orange)
+                    LabeledContent("Added", value: candidate.addedAt.formatted(date: .long, time: .shortened))
+                    LabeledContent("Updated", value: candidate.updatedAt.formatted(date: .long, time: .shortened))
+                    Text("This is a user-saved research lead. Its source and claims have not been independently verified and it does not change VEXOR compatibility results.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Research details")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
     }
 }
