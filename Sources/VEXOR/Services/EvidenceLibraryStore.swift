@@ -24,7 +24,8 @@ final class EvidenceLibraryStore: ObservableObject {
         operatingSystemVersion: String,
         osBuildVersion: String,
         source: String,
-        notes: String
+        notes: String,
+        category: String = "General"
     ) throws {
         let machine = machineIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
         let version = operatingSystemVersion.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -47,7 +48,8 @@ final class EvidenceLibraryStore: ObservableObject {
             operatingSystemVersion: version,
             osBuildVersion: build,
             sourceURL: url,
-            notes: noteText
+            notes: noteText,
+            category: category
         )
         candidates.insert(candidate, at: 0)
         persist()
