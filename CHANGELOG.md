@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0-dev — 2026-12-17
+
+- Added a shared exact-target assessment service for physical-device, hardware, iOS-version, and runtime OS-build checks.
+- Added an explicit target-profile diagnostic item to the Home and Diagnostics screens.
+- Reused the same assessment in the Research Roadmap to prevent status drift between screens.
+- Changed the roadmap's default exploit provider to the evidence-based provider used by diagnostics.
+- Added tests for simulator rejection, hardware/version mismatch, missing or whitespace-only OS build, and diagnostic target status.
+- Updated app version to 1.4.0 (build 14).
+
+
 ## 1.3.0-dev — 2026-12-17
 
 - Added a versioned, machine-readable JSON diagnostic report (schema version 1).
