@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-dev — 2026-12-17
+
+- Added text search across target metadata, notes, and source URLs.
+- Added category filtering and visible filtered/total record counts.
+- Kept search and filtering presentation-only; they do not affect validation or compatibility.
+- Updated app version to 0.9.0 (build 9).
+
 ## 0.8.0-dev — 2026-12-17
 
 - Added research categories and detailed evidence-record sheets.
