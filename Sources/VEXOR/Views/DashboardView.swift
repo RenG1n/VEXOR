@@ -3,7 +3,8 @@ import SwiftUI
 struct DashboardView: View {
     @State private var selectedTab = 0
     @State private var snapshot = DeviceSnapshot.capture()
-    @State private var diagnosticItems = DiagnosticsService().runChecks()
+    @State private var diagnosticItems: [DiagnosticItem] = []
+    @State private var lastCheckedAt: Date?
     private let diagnostics = DiagnosticsService()
 
     private var reportText: String {
@@ -19,6 +20,7 @@ struct DashboardView: View {
             settings.tag(4).tabItem { Label("Settings", systemImage: "gearshape") }
         }
         .tint(Color(red: 0.68, green: 0.48, blue: 1.0))
+        .onAppear(perform: refreshDiagnostics)
     }
 
     private var home: some View {
@@ -48,24 +50,33 @@ struct DashboardView: View {
                     .padding(20)
                     .background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 24))
                     deviceCard
-                    HStack(spacing: 12) {
-                        Button(action: refreshDiagnostics) {
-                            Label("Refresh", systemImage: "arrow.clockwise")
-                                .frame(maxWidth: .infinity)
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Diagnostics").font(.headline)
+                            Spacer()
+                            Text(lastCheckedAt.map { $0.formatted(date: .omitted, time: .shortened) } ?? "Not checked")
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
                         }
-                        .buttonStyle(.bordered)
+                        HStack(spacing: 12) {
+                            Button(action: refreshDiagnostics) {
+                                Label("Refresh", systemImage: "arrow.clockwise")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
 
-                        ShareLink(item: reportText) {
-                            Label("Export report", systemImage: "square.and.arrow.up")
-                                .frame(maxWidth: .infinity)
+                            ShareLink(item: reportText) {
+                                Label("Export report", systemImage: "square.and.arrow.up")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(Color(red: 0.48, green: 0.32, blue: 0.85))
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color(red: 0.48, green: 0.32, blue: 0.85))
                     }
                     HStack {
                         Text("Research build")
                         Spacer()
-                        Text("v0.3.0-dev").foregroundStyle(.secondary).monospaced()
+                        Text("v0.4.0-dev").foregroundStyle(.secondary).monospaced()
                     }
                     .font(.footnote)
                 }
@@ -119,9 +130,22 @@ struct DashboardView: View {
                 .padding(.vertical, 6)
                 .listRowBackground(Color.white.opacity(0.04))
             }
+            .overlay {
+                if diagnosticItems.isEmpty {
+                    ProgressView("Collecting diagnostics…").tint(.purple)
+                }
+            }
             .scrollContentBackground(.hidden)
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Diagnostics")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(action: refreshDiagnostics) {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel("Refresh diagnostics")
+                }
+            }
         }
     }
 
@@ -151,7 +175,7 @@ struct DashboardView: View {
         NavigationView {
             List {
                 Section("Project") {
-                    LabeledContent("Version", value: "0.3.0-dev")
+                    LabeledContent("Version", value: "0.4.0-dev")
                     LabeledContent("Architecture goal", value: "Rootless")
                     LabeledContent("Activation goal", value: "Semi-untethered")
                 }
@@ -173,8 +197,10 @@ struct DashboardView: View {
     }
 
     private func refreshDiagnostics() {
-        snapshot = .capture()
-        diagnosticItems = diagnostics.runChecks(snapshot: snapshot)
+        let latestSnapshot = DeviceSnapshot.capture()
+        snapshot = latestSnapshot
+        diagnosticItems = diagnostics.runChecks(snapshot: latestSnapshot)
+        lastCheckedAt = Date()
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {
