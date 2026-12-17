@@ -33,3 +33,18 @@ The registry and report only read and present diagnostic state. They do not
 invoke exploits, change system state, install packages, inject code, or
 establish persistence. A capability must not be marked available until the
 evidence requirements in [RESEARCH_GATES.md](RESEARCH_GATES.md) are met.
+
+
+## Exact-build compatibility assessment
+
+The compatibility service compares three fields as an exact tuple: hardware
+machine identifier, iOS marketing version, and Darwin OS build. Missing build
+metadata returns **Requires validation**. A record for another hardware model
+cannot match. A record for the same model and iOS version but a different build
+is rejected. Matching evidence remains **Requires validation** until it is
+explicitly marked as independently validated.
+
+The production provider starts with an empty evidence catalogue. Test fixtures
+exercise the matching rules but are not shipped as production evidence. Adding
+a record is a maintainer research action and must satisfy the evidence gates in
+[RESEARCH_GATES.md](RESEARCH_GATES.md).
