@@ -1,6 +1,6 @@
 # VEXOR
 
-**Experimental iOS research shell — v1.2.0-dev**
+**Experimental iOS research shell — v1.3.0-dev**
 
 VEXOR is a native SwiftUI research and diagnostics app for investigating a
 possible rootless, semi-untethered jailbreak experience. The current build is
@@ -35,7 +35,9 @@ independently validated on the exact hardware and OS build.
 - Central capability registry for exploit, privileges, bootstrap, package
   manager, tweak injection, and persistence
 - Refreshable device diagnostics with last-checked timestamp and loading state
-- Privacy-conscious plain-text diagnostic report export
+- Privacy-conscious plain-text diagnostic report sharing
+- Versioned JSON diagnostic report export with schema version, exact target metadata, check states, explicit limitations, and privacy declarations
+- JSON export is assembled from an explicit field allowlist and excludes device name, serial number, and UDID; schema and privacy behavior are covered by unit tests
 - Research roadmap showing implementation and evidence gates
 - Unit tests for provider, capability-state, report, and roadmap behavior
 - CI compilation of the app and unit-test bundle for iOS Simulator
@@ -56,7 +58,7 @@ simulating success.
 
 GitHub Actions compiles the app and unit-test bundle for the generic iOS
 Simulator destination, then builds the app for generic iOS device and packages
-an **unsigned device IPA**. The workflow requires an available iPhone
+an **unsigned device IPA**. The Home screen can share a plain-text diagnostic report or save a versioned JSON report. The workflow requires an available iPhone
 Simulator runtime and executes the XCTest suite. If no runtime is available,
 CI fails rather than treating an unexecuted test bundle as a passing test run.
 
