@@ -67,3 +67,13 @@ fields plus HTTPS source URLs. Imported records are merged by UUID; existing
 records are not overwritten and duplicate IDs are skipped. The backup format
 contains research leads only and cannot populate the production compatibility
 catalogue or change capability status.
+
+## Research record details and categories
+
+Research leads can be classified as General, Exploit research, Kernel,
+Bootchain, Code signing, Bootstrap, Package manager, or Compatibility. A detail
+sheet displays the exact target tuple, category, source URL, notes, timestamps,
+and the unverified status. These are organizational metadata only. Older local
+records and earlier backup entries decode with the General category and use the
+original added timestamp as their update timestamp. Categories and timestamps
+do not alter compatibility assessment.
