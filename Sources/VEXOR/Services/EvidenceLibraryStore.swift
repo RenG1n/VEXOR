@@ -8,6 +8,7 @@ final class EvidenceLibraryStore: ObservableObject {
     @Published private(set) var candidates: [EvidenceCandidate] = []
     @Published private(set) var history: [EvidenceChangeEvent] = []
     @Published private(set) var storageWarning: String?
+    @Published private(set) var integrityIssues: [EvidenceIntegrityIssue] = []
 
     private let defaults: UserDefaults
     private let storageKey: String
@@ -59,6 +60,7 @@ final class EvidenceLibraryStore: ObservableObject {
         )
         candidates.insert(candidate, at: 0)
         record(action: .created, candidate: candidate, detail: "Created research lead")
+        refreshIntegrity()
         persist()
     }
 
@@ -104,6 +106,7 @@ final class EvidenceLibraryStore: ObservableObject {
             updatedAt: Date()
         )
         record(action: .updated, candidate: candidates[index], detail: "Updated research lead")
+        refreshIntegrity()
         persist()
     }
 
@@ -116,6 +119,7 @@ final class EvidenceLibraryStore: ObservableObject {
         guard let removed = candidates.first(where: { $0.id == id }) else { return }
         candidates.removeAll { $0.id == id }
         record(action: .deleted, candidate: removed, detail: "Deleted research lead")
+        refreshIntegrity()
         persist()
     }
 
@@ -163,12 +167,17 @@ final class EvidenceLibraryStore: ObservableObject {
         }
         let importedCount = merged.count - candidates.count
         candidates = merged.sorted { $0.addedAt > $1.addedAt }
+        refreshIntegrity()
         if importedCount > 0 {
             history.insert(EvidenceChangeEvent(action: .imported, target: "\(importedCount) entries", detail: "Imported JSON backup"), at: 0)
             history = Array(history.prefix(200))
             persistHistory()
         }
         persist()
+    }
+
+    private func refreshIntegrity() {
+        integrityIssues = EvidenceIntegrityAudit.inspect(candidates)
     }
 
     private func record(action: EvidenceChangeAction, candidate: EvidenceCandidate, detail: String) {
@@ -193,6 +202,7 @@ final class EvidenceLibraryStore: ObservableObject {
            let decoded = try? JSONDecoder().decode([EvidenceChangeEvent].self, from: data) {
             history = decoded
         }
+        refreshIntegrity()
     }
 
     private func persist() {
