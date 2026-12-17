@@ -20,8 +20,8 @@ targets:
         PRODUCT_NAME: VEXOR
         PRODUCT_BUNDLE_IDENTIFIER: dev.vexor.app
         INFOPLIST_KEY_CFBundleDisplayName: VEXOR
-        MARKETING_VERSION: "0.3.0"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "0.4.0"
+        CURRENT_PROJECT_VERSION: "4"
         INFOPLIST_KEY_UIUserInterfaceStyle: Dark
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
   VEXORTests:
