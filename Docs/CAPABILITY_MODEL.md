@@ -58,3 +58,12 @@ source authenticity or prove an exploit claim. Notes are optional. Entries
 remain unverified, can be removed by the user, and are not passed into the
 production compatibility provider. This separation prevents a user-added link
 from changing the app's reported jailbreak capability.
+
+## Evidence library backups
+
+The library supports a versioned JSON backup. Import accepts only the current
+schema, limits input to 2 MB and 1,000 entries, and validates required target
+fields plus HTTPS source URLs. Imported records are merged by UUID; existing
+records are not overwritten and duplicate IDs are skipped. The backup format
+contains research leads only and cannot populate the production compatibility
+catalogue or change capability status.
