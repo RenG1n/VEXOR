@@ -1,41 +1,31 @@
 # Changelog
 
-## Unreleased
+## 0.5.0-dev — 2026-12-17
 
-- Compatibility research notes are maintained in
-  [Docs/TARGET_COMPATIBILITY.md](Docs/TARGET_COMPATIBILITY.md).
+- Added an exact-build compatibility assessment service.
+- Added strict matching for hardware identifier, iOS version, and Darwin OS build.
+- Added explicit handling for missing build metadata and mismatched builds.
+- Required independent validation before matching evidence can report available.
+- Kept the production evidence catalogue empty until reviewed evidence exists.
+- Added unit tests for exact match, hardware mismatch, OS-build mismatch, and validation gates.
+- Updated the default diagnostics provider and app version to 0.5.0 (build 5).
 
 ## 0.4.0-dev — 2026-12-17
 
-- Added automatic diagnostics refresh when the app appears.
-- Added a refresh action to the Diagnostics tab and a visible last-checked time.
-- Added a loading state while diagnostic results are unavailable.
-- Updated CI to serialize validation runs and fail if no iPhone Simulator is available for XCTest execution.
-- Updated the project version to 0.4.0 (build 4).
+- Added refreshable device diagnostics with a last-checked timestamp.
+- Added a refresh action and loading state to the diagnostics screen.
+- Made CI fail when no iPhone Simulator runtime is available for XCTest execution.
+- Updated project version to 0.4.0 (build 4).
 
-## 0.3.0-dev — 2026-12-16
+## 0.3.0
 
-- Added a research roadmap that distinguishes verified target identification,
-  blocked exploit prerequisites, and unimplemented jailbreak components.
-- Added tests to ensure the default roadmap never claims jailbreak readiness.
-- Added a privacy-conscious diagnostic report export.
-- Added refreshable device diagnostics.
-- Added report and pending-validation state tests.
-- Updated the project version to 0.3.0 (build 3).
+- Added central capability reporting and diagnostic export.
+- Added a research roadmap and exact-target research documentation.
 
-## 0.2.0-dev — 2026-12-16
+## 0.2.0
 
-- Added a central read-only capability registry.
-- Added Darwin OS build-string detection where the system exposes it.
-- Added tests for default capability states and validation-state propagation.
-- Added a GitHub Actions device build that packages an unsigned IPA alongside
-  the iOS Simulator test artifact.
-- Clarified the distinction between an unsigned IPA and an installable,
-  signed application.
+- Added the native SwiftUI application shell and device identification.
 
-## 0.1.0 — 2026-12-16
+## 0.1.0
 
-- Initial native SwiftUI application shell.
-- Added read-only device and OS diagnostics.
-- Added explicit unavailable states for jailbreak capabilities.
-- Added XcodeGen project definition and macOS GitHub Actions build workflow.
+- Initial repository structure and CI workflow.
