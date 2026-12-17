@@ -78,6 +78,19 @@ records and earlier backup entries decode with the General category and use the
 original added timestamp as their update timestamp. Categories and timestamps
 do not alter compatibility assessment.
 
+## Research review checklist
+
+Each local research lead has a six-item checklist covering exact target/build
+confirmation, reproducible procedure, independent review, recovery procedure,
+platform-mitigation review, and code provenance/license review. The checklist
+is stored with the local record, included in JSON backups, and recorded in the
+local change history. Older records decode with every item unchecked.
+
+Checklist values are maintainer-reported tracking notes, not signed attestations
+or proof. Even a fully checked checklist leaves the candidate marked
+**Requires independent validation** and cannot populate the production
+compatibility catalogue or change any capability state.
+
 ## Evidence library search
 
 The Evidence screen supports text search across target metadata, notes, and
