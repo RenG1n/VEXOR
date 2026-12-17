@@ -55,6 +55,53 @@ final class EvidenceLibraryStore: ObservableObject {
         persist()
     }
 
+
+    /// Updates a saved lead without changing its identity or creation date.
+    func updateCandidate(
+        id: UUID,
+        machineIdentifier: String,
+        operatingSystemVersion: String,
+        osBuildVersion: String,
+        source: String,
+        notes: String,
+        category: String
+    ) throws {
+        guard let index = candidates.firstIndex(where: { $0.id == id }) else { return }
+        let machine = machineIdentifier.trimmingCharacters(in: .whitespacesAndNewlines)
+        let version = operatingSystemVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+        let build = osBuildVersion.trimmingCharacters(in: .whitespacesAndNewlines)
+        let sourceText = source.trimmingCharacters(in: .whitespacesAndNewlines)
+        let noteText = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        let categoryText = category.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !machine.isEmpty else { throw EvidenceCandidateError.missingField("Hardware identifier") }
+        guard !version.isEmpty else { throw EvidenceCandidateError.missingField("iOS version") }
+        guard !build.isEmpty else { throw EvidenceCandidateError.missingField("OS build") }
+        guard let url = URL(string: sourceText),
+              url.scheme?.lowercased() == "https",
+              let host = url.host, !host.isEmpty else {
+            throw EvidenceCandidateError.invalidSource
+        }
+
+        let old = candidates[index]
+        candidates[index] = EvidenceCandidate(
+            id: old.id,
+            machineIdentifier: machine,
+            operatingSystemVersion: version,
+            osBuildVersion: build,
+            sourceURL: url,
+            notes: noteText,
+            category: categoryText.isEmpty ? "General" : categoryText,
+            addedAt: old.addedAt,
+            updatedAt: Date()
+        )
+        persist()
+    }
+
+    func candidate(id: UUID) -> EvidenceCandidate? {
+        candidates.first { $0.id == id }
+    }
+
     func removeCandidate(id: UUID) {
         candidates.removeAll { $0.id == id }
         persist()
