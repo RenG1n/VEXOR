@@ -91,3 +91,7 @@ Users can edit a saved lead's target metadata, category, source URL, and notes. 
 ## Local change history and storage recovery
 
 The evidence library records local create, update, delete, and backup-import events, retaining at most 200 recent entries. If stored candidate data cannot be decoded, VEXOR preserves the original bytes, surfaces a recovery warning, and blocks ordinary edits and deletions. A valid JSON backup can be imported to restore the library. These mechanisms do not verify research claims or alter exploit compatibility.
+
+## Evidence library integrity audit
+
+The Evidence screen runs a read-only audit over locally saved research leads. It reports duplicate record identifiers, missing target metadata, non-HTTPS sources, empty categories, and repeated exact targets. The audit never edits or deletes records automatically. Findings describe data consistency only; they do not authenticate sources, validate exploit claims, or change the production compatibility catalogue.
