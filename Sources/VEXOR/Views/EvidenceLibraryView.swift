@@ -63,6 +63,28 @@ struct EvidenceLibraryView: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
+                        Section("Integrity check") {
+                            if store.integrityIssues.isEmpty {
+                                Label("No data integrity issues found", systemImage: "checkmark.shield.fill")
+                                    .font(.footnote)
+                                    .foregroundStyle(.green)
+                            } else {
+                                ForEach(store.integrityIssues) { issue in
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Label(issue.severity.title, systemImage: issue.severity == .error ? "exclamationmark.triangle.fill" : "info.circle")
+                                            .font(.caption.weight(.semibold))
+                                            .foregroundStyle(issue.severity == .error ? .red : .orange)
+                                        Text(issue.message)
+                                            .font(.footnote)
+                                        Text("Affected records: \(issue.affectedCount)")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.vertical, 3)
+                                }
+                            }
+                        }
+
                         Section {
                             Text("Saved entries are research leads only. Adding a source does not verify its claims or enable any jailbreak capability.")
                                 .font(.footnote)
