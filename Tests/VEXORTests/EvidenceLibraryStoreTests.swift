@@ -118,6 +118,56 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         XCTAssertEqual(store.candidate(id: original.id), original)
     }
 
+
+    func testChangeHistoryPersistsAndTracksCreateEditDelete() throws {
+        let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let store = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        try store.addCandidate(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "22D_TEST",
+            source: "https://research.example.org/one",
+            notes: "Initial"
+        )
+        let item = try XCTUnwrap(store.candidates.first)
+        try store.updateCandidate(
+            id: item.id,
+            machineIdentifier: item.machineIdentifier,
+            operatingSystemVersion: item.operatingSystemVersion,
+            osBuildVersion: item.osBuildVersion,
+            source: "https://research.example.org/two",
+            notes: "Edited",
+            category: "Kernel"
+        )
+        store.removeCandidate(id: item.id)
+
+        let reloaded = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        XCTAssertEqual(reloaded.history.map(\.action), [.deleted, .updated, .created])
+        XCTAssertEqual(reloaded.history.count, 3)
+    }
+
+    func testCorruptLibraryIsPreservedAndMutationsAreBlocked() throws {
+        let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let corruptData = Data([0x00, 0xFF, 0x13, 0x37])
+        defaults.set(corruptData, forKey: "test.records")
+
+        let store = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        XCTAssertNotNil(store.storageWarning)
+        XCTAssertEqual(defaults.data(forKey: "test.records"), corruptData)
+        XCTAssertThrowsError(try store.addCandidate(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "22D_TEST",
+            source: "https://research.example.org/one",
+            notes: ""
+        ))
+        XCTAssertEqual(defaults.data(forKey: "test.records"), corruptData)
+    }
+
     func testCandidateCanBeRemoved() throws {
         let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
