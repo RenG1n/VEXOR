@@ -436,7 +436,7 @@ private struct EvidenceCandidateDetailView: View {
                         } label: {
                             HStack(spacing: 10) {
                                 Image(systemName: candidate.reviewChecklist.isComplete(criterion) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(candidate.reviewChecklist.isComplete(criterion) ? .green : .secondary)
+                                    .foregroundStyle(candidate.reviewChecklist.isComplete(criterion) ? .green : .gray)
                                 Text(criterion.title)
                                     .foregroundStyle(.primary)
                                 Spacer()
