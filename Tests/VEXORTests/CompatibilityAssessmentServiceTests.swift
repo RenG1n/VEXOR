@@ -75,6 +75,29 @@ final class CompatibilityAssessmentServiceTests: XCTestCase {
         }
     }
 
+    func testValidatedRecordWinsOverPendingDuplicate() {
+        let pending = makeEvidence(validated: false)
+        let validated = CompatibilityEvidence(
+            id: "reviewed-record",
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "22D_TEST",
+            sourceURL: URL(string: "https://example.invalid/reviewed")!,
+            independentlyValidated: true,
+            validationSummary: "Reviewed exact-target evidence."
+        )
+
+        let result = CompatibilityAssessmentService(
+            evidenceCatalogue: [pending, validated]
+        ).assessment(for: target)
+
+        guard case let .available(reason) = result else {
+            XCTFail("A validated exact match must take precedence over a pending duplicate.")
+            return
+        }
+        XCTAssertEqual(reason, "Reviewed exact-target evidence.")
+    }
+
     private func makeEvidence(
         machine: String = "iPhone14,7",
         version: String = "27.2.1",
