@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0-dev — 2026-12-17
+
+- Added versioned JSON export and import for the local evidence library.
+- Added schema-version, file-size, entry-count, and HTTPS-source validation.
+- Merged imported records by UUID without overwriting existing entries.
+- Added duplicate-ID handling and backup round-trip/safety tests.
+- Kept imported records unverified and separate from the production compatibility catalogue.
+- Updated app version to 0.7.0 (build 7).
+
 ## 0.6.0-dev — 2026-12-17
 
 - Added a local research-lead library with persistent storage.
