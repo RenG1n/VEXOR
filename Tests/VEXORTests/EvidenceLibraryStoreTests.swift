@@ -195,7 +195,7 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         XCTAssertTrue(store.candidates.isEmpty)
     }
     func testReviewChecklistPersistsAndNeverVerifiesCandidate() throws {
-        let suiteName = "VEXOR-EvidenceTests-\\(UUID().uuidString)"
+        let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let store = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
@@ -241,7 +241,7 @@ final class EvidenceLibraryStoreTests: XCTestCase {
     }
 
     func testReviewChecklistRoundTripsThroughJSONBackup() throws {
-        let suiteName = "VEXOR-EvidenceTests-\\(UUID().uuidString)"
+        let suiteName = "VEXOR-EvidenceTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defaults.removePersistentDomain(forName: suiteName) }
         let sourceStore = EvidenceLibraryStore(defaults: defaults, storageKey: "source.records")
