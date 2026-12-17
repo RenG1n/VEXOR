@@ -95,3 +95,18 @@ The evidence library records local create, update, delete, and backup-import eve
 ## Evidence library integrity audit
 
 The Evidence screen runs a read-only audit over locally saved research leads. It reports duplicate record identifiers, missing target metadata, non-HTTPS sources, empty categories, and repeated exact targets. The audit never edits or deletes records automatically. Findings describe data consistency only; they do not authenticate sources, validate exploit claims, or change the production compatibility catalogue.
+
+
+## Versioned JSON diagnostic export
+
+The Home screen can save a machine-readable JSON diagnostic report alongside
+the existing plain-text share option. JSON schema version 1 includes a report
+type, generation timestamp, exact hardware identifier, iOS version, optional
+Darwin OS build, execution environment, and diagnostic check results. Each
+check uses a stable state label: passed, requires_review, or unavailable.
+
+The JSON payload is assembled from an explicit allowlist rather than encoding
+the device snapshot directly. It excludes device name, serial number, and UDID,
+and carries explicit read-only limitations and privacy declarations. Schema
+and privacy behavior are covered by unit tests. Exporting a report does not
+change device state or prove jailbreak compatibility.
