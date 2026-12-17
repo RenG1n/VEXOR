@@ -1,6 +1,6 @@
 # VEXOR
 
-**Experimental iOS research shell — v1.1.0-dev**
+**Experimental iOS research shell — v1.2.0-dev**
 
 VEXOR is a native SwiftUI research and diagnostics app for investigating a
 possible rootless, semi-untethered jailbreak experience. The current build is
@@ -31,6 +31,7 @@ independently validated on the exact hardware and OS build.
 - Edit saved research leads while preserving their UUID and creation timestamp; refresh the update timestamp on save
 - Persistent local change history for create, edit, delete, and backup import operations (latest 200 events)
 - Detect damaged local data, preserve the original bytes, and pause destructive edits until backup recovery
+- Audit saved records for duplicate identifiers, incomplete target metadata, invalid source URLs, empty categories, and duplicate exact targets
 - Central capability registry for exploit, privileges, bootstrap, package
   manager, tweak injection, and persistence
 - Refreshable device diagnostics with last-checked timestamp and loading state
