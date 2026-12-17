@@ -6,6 +6,9 @@ struct DashboardView: View {
     @State private var snapshot = DeviceSnapshot.capture()
     @State private var diagnosticItems: [DiagnosticItem] = []
     @State private var lastCheckedAt: Date?
+    @State private var isExportingJSONReport = false
+    @State private var reportDocument = DiagnosticReportDocument(data: Data())
+    @State private var exportError: String?
     private let diagnostics = DiagnosticsService()
 
     private var reportText: String {
@@ -23,6 +26,24 @@ struct DashboardView: View {
         }
         .tint(Color(red: 0.68, green: 0.48, blue: 1.0))
         .onAppear(perform: refreshDiagnostics)
+        .fileExporter(
+            isPresented: $isExportingJSONReport,
+            document: reportDocument,
+            contentType: .json,
+            defaultFilename: "VEXOR-Diagnostic-Report"
+        ) { result in
+            if case .failure(let error) = result {
+                exportError = error.localizedDescription
+            }
+        }
+        .alert("Export failed", isPresented: Binding(
+            get: { exportError != nil },
+            set: { if !$0 { exportError = nil } }
+        )) {
+            Button("OK", role: .cancel) { exportError = nil }
+        } message: {
+            Text(exportError ?? "The report could not be exported.")
+        }
     }
 
     private var home: some View {
@@ -74,11 +95,16 @@ struct DashboardView: View {
                             .buttonStyle(.borderedProminent)
                             .tint(Color(red: 0.48, green: 0.32, blue: 0.85))
                         }
+                        Button(action: prepareJSONReportExport) {
+                            Label("Save JSON report", systemImage: "doc.badge.arrow.up")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
                     }
                     HStack {
                         Text("Research build")
                         Spacer()
-                        Text("v1.2.0-dev").foregroundStyle(.secondary).monospaced()
+                        Text("v1.3.0-dev").foregroundStyle(.secondary).monospaced()
                     }
                     .font(.footnote)
                 }
@@ -177,7 +203,7 @@ struct DashboardView: View {
         NavigationView {
             List {
                 Section("Project") {
-                    LabeledContent("Version", value: "1.2.0-dev")
+                    LabeledContent("Version", value: "1.3.0-dev")
                     LabeledContent("Architecture goal", value: "Rootless")
                     LabeledContent("Activation goal", value: "Semi-untethered")
                 }
@@ -195,6 +221,17 @@ struct DashboardView: View {
             .scrollContentBackground(.hidden)
             .background(Color(red: 0.035, green: 0.035, blue: 0.055))
             .navigationTitle("Settings")
+        }
+    }
+
+    private func prepareJSONReportExport() {
+        do {
+            reportDocument = DiagnosticReportDocument(
+                data: try DiagnosticReport(snapshot: snapshot, items: diagnosticItems).jsonData()
+            )
+            isExportingJSONReport = true
+        } catch {
+            exportError = error.localizedDescription
         }
     }
 
