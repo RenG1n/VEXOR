@@ -55,6 +55,7 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         let candidate = try JSONDecoder().decode(EvidenceCandidate.self, from: json)
         XCTAssertEqual(candidate.category, "General")
         XCTAssertEqual(candidate.updatedAt, candidate.addedAt)
+        XCTAssertEqual(candidate.reviewChecklist, .empty)
     }
 
 
@@ -71,7 +72,13 @@ final class EvidenceLibraryStoreTests: XCTestCase {
             notes: "Before",
             category: "General"
         )
-        let original = try XCTUnwrap(store.candidates.first)
+        let initial = try XCTUnwrap(store.candidates.first)
+        let partialChecklist = EvidenceReviewChecklist(
+            exactTargetConfirmed: true,
+            reproducibleProcedure: true
+        )
+        store.updateReviewChecklist(id: initial.id, checklist: partialChecklist)
+        let original = try XCTUnwrap(store.candidate(id: initial.id))
         try store.updateCandidate(
             id: original.id,
             machineIdentifier: "iPhone14,7",
@@ -88,6 +95,7 @@ final class EvidenceLibraryStoreTests: XCTestCase {
         XCTAssertEqual(updated.operatingSystemVersion, "27.2.2")
         XCTAssertEqual(updated.category, "Kernel")
         XCTAssertEqual(updated.notes, "After")
+        XCTAssertEqual(updated.reviewChecklist, partialChecklist)
 
         let reloaded = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
         XCTAssertEqual(reloaded.candidate(id: original.id)?.sourceURL.absoluteString, "https://research.example.org/updated")
@@ -186,4 +194,50 @@ final class EvidenceLibraryStoreTests: XCTestCase {
 
         XCTAssertTrue(store.candidates.isEmpty)
     }
+    func testReviewChecklistPersistsAndNeverVerifiesCandidate() throws {
+        let suiteName = "VEXOR-EvidenceTests-\\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let store = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        try store.addCandidate(
+            machineIdentifier: "iPhone14,7",
+            operatingSystemVersion: "27.2.1",
+            osBuildVersion: "24B156",
+            source: "https://research.example.org/terminus",
+            notes: "Kernel read/write research lead"
+        )
+        let candidate = try XCTUnwrap(store.candidates.first)
+        let completeChecklist = EvidenceReviewChecklist(
+            exactTargetConfirmed: true,
+            reproducibleProcedure: true,
+            independentReview: true,
+            recoveryProcedure: true,
+            platformMitigations: true,
+            provenanceAndLicense: true
+        )
+
+        store.updateReviewChecklist(id: candidate.id, checklist: completeChecklist)
+
+        let updated = try XCTUnwrap(store.candidate(id: candidate.id))
+        XCTAssertEqual(updated.reviewChecklist.completedCount, 6)
+        XCTAssertTrue(updated.reviewChecklist.isComplete)
+        XCTAssertEqual(updated.validationLabel, "Requires independent validation")
+        XCTAssertEqual(store.history.first?.action, .reviewChecklistUpdated)
+
+        let reloaded = EvidenceLibraryStore(defaults: defaults, storageKey: "test.records")
+        XCTAssertEqual(reloaded.candidate(id: candidate.id)?.reviewChecklist, completeChecklist)
+        XCTAssertEqual(reloaded.candidate(id: candidate.id)?.validationLabel, "Requires independent validation")
+    }
+
+    func testChecklistStartsEmptyAndTogglingIsImmutable() {
+        let checklist = EvidenceReviewChecklist.empty
+        let changed = checklist.toggling(.exactTargetConfirmed)
+
+        XCTAssertEqual(checklist.completedCount, 0)
+        XCTAssertEqual(changed.completedCount, 1)
+        XCTAssertTrue(changed.isComplete(.exactTargetConfirmed))
+        XCTAssertFalse(checklist.isComplete(.exactTargetConfirmed))
+        XCTAssertFalse(changed.isComplete)
+    }
+
 }
