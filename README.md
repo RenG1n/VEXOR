@@ -14,7 +14,11 @@ possible rootless, semi-untethered jailbreak experience. The current build is
 - Intended activation model: semi-untethered
 
 Compatibility is not established until a reproducible exploit chain is
-independently validated on the exact hardware and OS build.
+independently validated on the exact hardware and OS build. A December 2026
+Terminus announcement describes kernel read/write research for this iOS range,
+but the demonstrated SPTM-bypass combination is limited to A12/A13; the A15
+target still has no confirmed full-jailbreak chain. See the target compatibility
+research for evidence and source links.
 
 ## Implemented
 
