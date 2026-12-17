@@ -5,6 +5,7 @@ enum EvidenceChangeAction: String, Codable, Equatable {
     case updated
     case deleted
     case imported
+    case reviewChecklistUpdated
 
     var title: String {
         switch self {
@@ -12,6 +13,7 @@ enum EvidenceChangeAction: String, Codable, Equatable {
         case .updated: return "Updated"
         case .deleted: return "Deleted"
         case .imported: return "Imported"
+        case .reviewChecklistUpdated: return "Review checklist updated"
         }
     }
 }
