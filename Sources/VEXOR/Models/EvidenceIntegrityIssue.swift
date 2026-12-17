@@ -1,6 +1,6 @@
 import Foundation
 
-enum EvidenceIntegritySeverity: String, Codable {
+enum EvidenceIntegritySeverity: String, Codable, Equatable {
     case warning
     case error
 
