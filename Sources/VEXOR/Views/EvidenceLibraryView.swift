@@ -49,16 +49,28 @@ struct EvidenceLibraryView: View {
                         }
 
                         Section("Research leads · \(filteredCandidates.count) / \(store.candidates.count)") {
-                            ForEach(filteredCandidates) { candidate in
-                                candidateRowButton(candidate)
-                                    .listRowBackground(Color.white.opacity(0.04))
-                                    .swipeActions {
-                                        Button(role: .destructive) {
-                                            store.removeCandidate(id: candidate.id)
-                                        } label: {
-                                            Label("Delete", systemImage: "trash")
+                            if filteredCandidates.isEmpty {
+                                VStack(spacing: 6) {
+                                    Label("No matching entries", systemImage: "magnifyingglass")
+                                        .font(.subheadline.weight(.semibold))
+                                    Text("Try a different search term or category.")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 16)
+                            } else {
+                                ForEach(filteredCandidates) { candidate in
+                                    candidateRowButton(candidate)
+                                        .listRowBackground(Color.white.opacity(0.04))
+                                        .swipeActions {
+                                            Button(role: .destructive) {
+                                                store.removeCandidate(id: candidate.id)
+                                            } label: {
+                                                Label("Delete", systemImage: "trash")
+                                            }
                                         }
-                                    }
+                                }
                             }
                         }
                     }
