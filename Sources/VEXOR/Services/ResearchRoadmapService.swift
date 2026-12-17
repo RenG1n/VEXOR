@@ -5,7 +5,7 @@ import Foundation
 struct ResearchRoadmapService {
     private let exploitProvider: ExploitProvider
 
-    init(exploitProvider: ExploitProvider = NoExploitProvider()) {
+    init(exploitProvider: ExploitProvider = EvidenceBasedExploitProvider()) {
         self.exploitProvider = exploitProvider
     }
 
@@ -17,30 +17,13 @@ struct ResearchRoadmapService {
         )
         let assessment = exploitProvider.assessment(for: target)
 
-        let targetProfileIsExact =
-            !snapshot.isSimulator &&
-            snapshot.machineIdentifier == VEXORTargetProfile.machineIdentifier &&
-            snapshot.systemVersion == VEXORTargetProfile.operatingSystemVersion &&
-            !(snapshot.osBuildVersion?.isEmpty ?? true)
-
-        let targetProfileDetail: String
-        if snapshot.isSimulator {
-            targetProfileDetail = "A simulator cannot verify the physical target. Connect the target iPhone to capture its hardware and OS build."
-        } else if snapshot.machineIdentifier != VEXORTargetProfile.machineIdentifier {
-            targetProfileDetail = "VEXOR targets \(VEXORTargetProfile.displayName); detected \(snapshot.machineIdentifier)."
-        } else if snapshot.systemVersion != VEXORTargetProfile.operatingSystemVersion {
-            targetProfileDetail = "VEXOR targets iOS \(VEXORTargetProfile.operatingSystemVersion); detected iOS \(snapshot.systemVersion)."
-        } else if snapshot.osBuildVersion?.isEmpty ?? true {
-            targetProfileDetail = "The hardware and iOS version match, but the Darwin OS build string is unavailable."
-        } else {
-            targetProfileDetail = "Physical device matches \(VEXORTargetProfile.displayName); detected OS build \(snapshot.osBuildVersion!)."
-        }
+        let targetAssessment = TargetProfileAssessmentService().assess(snapshot)
 
         let targetMilestone = ResearchMilestone(
             id: "target-profile",
             title: "Exact target profile",
-            detail: targetProfileDetail,
-            status: targetProfileIsExact ? .verified : .requiresEvidence
+            detail: targetAssessment.detail,
+            status: targetAssessment.isMatched ? .verified : .requiresEvidence
         )
 
         let exploitMilestone: ResearchMilestone
