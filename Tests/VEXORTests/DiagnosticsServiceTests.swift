@@ -34,6 +34,7 @@ final class DiagnosticsServiceTests: XCTestCase {
             XCTFail("A pending assessment must not be presented as failed or verified.")
         }
     }
+
     func testDiagnosticsIncludeExactTargetProfileAssessment() {
         let snapshot = DeviceSnapshot(
             deviceName: "Test device",
@@ -48,7 +49,7 @@ final class DiagnosticsServiceTests: XCTestCase {
             .first { $0.id == "target-profile" }
 
         XCTAssertEqual(item?.title, "Exact target profile")
-        if case .passed = item?.state {
+        if case .some(.passed) = item?.state {
             XCTAssertTrue(item?.detail.contains("TEST-BUILD") ?? false)
         } else {
             XCTFail("An exact physical target with a build string should match the target profile.")
@@ -68,11 +69,10 @@ final class DiagnosticsServiceTests: XCTestCase {
         let item = DiagnosticsService().runChecks(snapshot: snapshot)
             .first { $0.id == "target-profile" }
 
-        if case .informational = item?.state {
+        if case .some(.informational) = item?.state {
             XCTAssertTrue(item?.detail.localizedCaseInsensitiveContains("simulator") ?? false)
         } else {
             XCTFail("A simulator must not pass the physical target profile gate.")
         }
     }
-
 }
